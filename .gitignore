@@ -1,0 +1,17 @@
+# Course material that must never be committed: slides, PDFs, transcripts,
+# recordings, kursdokument. Keep it here, or anywhere outside the repo.
+private/*
+!private/README.md
+*.pdf
+*.pptx
+*.m4a
+*.mp3
+*.wav
+*.webm
+
+# Exported practice history can contain classmates' names
+*-historik.json
+
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schema/pack.schema.json",
+  "schemaVersion": 1,
+  "id": "972G03-mtn1",
+  "version": "1.0.0",
+  "title": "Övningsmunta 972G03",
+  "subtitle": "MTN1 · 15 minuter per examinand, alltså halva den riktiga muntan",
+  "language": "sv",
+  "course": {
+    "code": "972G03",
+    "name": "Kunskapsbedömning"
+  },
+  "exam": {
+    "name": "MTN1",
+    "minutesPerExaminee": 15,
+    "phases": [
+      {
+        "id": "answer",
+        "label": "Svar",
+        "seconds": 150
+      },
+      {
+        "id": "followup",
+        "label": "Följdfråga",
+        "seconds": 60
+      }
+    ]
+  },
+  "levels": [
+    {
+      "id": "G",
+      "label": "Godkänt"
+    },
+    {
+      "id": "VG",
+      "label": "Väl godkänt"
+    }
+  ],
+  "generalFollowups": [
+    "Varför är det så?",
+    "Ge ett konkret exempel.",
+    "Vad blir konsekvensen för eleven?"
+  ],
+  "termsNote": "Förklaringarna bygger på begreppskorten och källan står under. Scenarierna är författarens egna exempel, inte bokens, så citera aldrig dem som källa.",
+  "files": {
+    "criteria": "criteria.json",
+    "questions": "questions.json",
+    "terms": "terms.json"
+  }
+}

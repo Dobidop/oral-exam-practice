@@ -1,0 +1,86 @@
+{
+  "$schema": "../../schema/criteria.schema.json",
+  "criteria": [
+    {
+      "id": "kalla",
+      "short": "källa",
+      "text": "Namngav en källa (författare och år) och vad den visar",
+      "codes": [
+        "G4",
+        "VG3"
+      ],
+      "levels": [
+        "G",
+        "VG"
+      ]
+    },
+    {
+      "id": "exempel",
+      "short": "F-3-exempel",
+      "text": "Gav ett konkret exempel från en F-3-klass",
+      "codes": [
+        "G2"
+      ],
+      "levels": [
+        "G"
+      ]
+    },
+    {
+      "id": "begrepp",
+      "short": "begrepp",
+      "text": "Använde begrepp och modeller korrekt, inte bara som etiketter",
+      "codes": [
+        "G3"
+      ],
+      "levels": [
+        "G"
+      ]
+    },
+    {
+      "id": "forNack",
+      "short": "för- och nackdelar",
+      "text": "Tog upp både fördelar och nackdelar, eller flera aspekter",
+      "codes": [
+        "G2",
+        "VG1"
+      ],
+      "levels": [
+        "G",
+        "VG"
+      ]
+    },
+    {
+      "id": "led",
+      "short": "flera led",
+      "text": "Resonerade i flera led, fram till konsekvensen för eleven",
+      "codes": [
+        "VG2"
+      ],
+      "levels": [
+        "VG"
+      ]
+    },
+    {
+      "id": "abstrakt",
+      "short": "konkret och teori",
+      "text": "Rörde sig mellan det konkreta (klassrummet) och teori",
+      "codes": [
+        "VG2"
+      ],
+      "levels": [
+        "VG"
+      ]
+    },
+    {
+      "id": "fordjup",
+      "short": "fördjupade själv",
+      "text": "Fördjupade eller utvecklade själv, utan att bli tillfrågad",
+      "codes": [
+        "VG3"
+      ],
+      "levels": [
+        "VG"
+      ]
+    }
+  ]
+}

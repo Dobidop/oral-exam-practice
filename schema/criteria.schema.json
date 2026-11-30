@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "criteria.schema.json",
+  "title": "Course pack: criteria.json",
+  "type": "object",
+  "required": ["criteria"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "short", "text", "levels"],
+        "properties": {
+          "id": { "type": "string" },
+          "short": { "type": "string", "description": "One or two words, used in the text export" },
+          "text": { "type": "string", "description": "What the examiner listens for" },
+          "codes": { "type": "array", "items": { "type": "string" }, "description": "The course's own labels, e.g. G2, VG3" },
+          "levels": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Level ids from pack.json this criterion is evidence for" }
+        }
+      }
+    }
+  }
+}

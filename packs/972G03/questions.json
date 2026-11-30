@@ -1,0 +1,2478 @@
+{
+  "$schema": "../../schema/questions.schema.json",
+  "setGroups": [
+    {
+      "id": 1,
+      "label": "Omgång 1: era svaga områden"
+    },
+    {
+      "id": 2,
+      "label": "Omgång 2: hela kursen, jämnare fördelat"
+    },
+    {
+      "id": 3,
+      "label": "Omgång 3: nya frågor, nya områden"
+    }
+  ],
+  "sets": [
+    {
+      "id": "A",
+      "name": "Set A",
+      "focus": "IUP och Hirsh · rättvisa · portfolio · utgångsbiljett",
+      "group": 1,
+      "questions": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Set B",
+      "focus": "Kompensatorisk betygssättning · kommunikation · saklighet · underlag för omdöme",
+      "group": 1,
+      "questions": [
+        "B1",
+        "B2",
+        "B3",
+        "B4"
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Set C",
+      "focus": "Utvecklingssamtal och IUP · Alm & Colnerud · embedded kontra summative-based · etik",
+      "group": 1,
+      "questions": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Set D",
+      "focus": "Summativ bedömning på VFU · riktlinjer · saklig, likvärdig och rättvis · kamratåterkoppling",
+      "group": 1,
+      "questions": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Set E",
+      "focus": "Informell och formell · validitet och reliabilitet · kartläggning · matriser",
+      "group": 2,
+      "questions": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Set F",
+      "focus": "Palmér · Norberg · extra anpassningar · summativ bedömning",
+      "group": 2,
+      "questions": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Set G",
+      "focus": "Kunskapsformer och taxonomi · frågor i klassrummet · inre fel · skriftliga omdömen",
+      "group": 2,
+      "questions": [
+        "G1",
+        "G2",
+        "G3",
+        "G4"
+      ]
+    },
+    {
+      "id": "H",
+      "name": "Set H",
+      "focus": "Återkoppling · tillämpningsprov · faktorer bakom saklighet · föräldramöte",
+      "group": 2,
+      "questions": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ]
+    },
+    {
+      "id": "I",
+      "name": "Set I",
+      "focus": "Kriterie-, norm- och individrelaterat · nyckelstrategier · allsidighet · anpassningar och stöd",
+      "group": 3,
+      "questions": [
+        "I1",
+        "I2",
+        "I3",
+        "I4"
+      ]
+    },
+    {
+      "id": "J",
+      "name": "Set J",
+      "focus": "Provkonstruktion · observation · autentisk bedömning · självbedömning",
+      "group": 3,
+      "questions": [
+        "J1",
+        "J2",
+        "J3",
+        "J4"
+      ]
+    },
+    {
+      "id": "K",
+      "name": "Set K",
+      "focus": "Bedömarfel · equality och equity · konsekvensvaliditet · transparens",
+      "group": 3,
+      "questions": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    {
+      "id": "L",
+      "name": "Set L",
+      "focus": "Betygshistoria · framåtsyftande bedömning och RTI · framåtsyftande planering · nationella prov",
+      "group": 3,
+      "questions": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "A1",
+      "part": "Del 3 · Dokumentation och kommunikation",
+      "objectives": "Forskning · riktlinjer",
+      "text": "I Skolans dokumentation skriver Åsa Hirsh om egna och andra forskares studier av lärares arbete med utvecklingssamtal och IUP. Ge ett exempel på vad den forskningen har visat.",
+      "followups": [
+        {
+          "text": "Vad betyder det för hur du själv skriver mål i en IUP för en elev i åk 2?"
+        },
+        {
+          "text": "Vem bär ansvaret för att målen i IUP:n nås: eleven, hemmet eller skolan?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "A1-L1",
+          "text": "Namnger Hirsh (2016) och ett faktiskt forskningsresultat, inte bara vad regelverket säger",
+          "source": "Hirsh (2016) s. 12–63, kap. 5"
+        },
+        {
+          "id": "A1-L2",
+          "text": "Språkdilemmat: begripligt för elev och vårdnadshavare men ändå kopplat till kursplanen",
+          "source": "Föreläsning IUP del 2, 27:18–28:14 (som hänvisar till Hirsh)"
+        },
+        {
+          "id": "A1-L3",
+          "text": "Ansvaret för insatserna ligger på skolan. Elev och hem är med i samråd",
+          "source": "Föreläsning IUP del 2, 24:32–25:03"
+        },
+        {
+          "id": "A1-L4",
+          "text": "Målen är konkreta, realistiska och uttrycker positiva förväntningar. Ger ett exempel på ett mål",
+          "source": "Föreläsning IUP del 2, 25:57–27:10"
+        },
+        {
+          "id": "A1-L5",
+          "text": "Skiljer IUP:ns två delar: skriftliga omdömen (summativ) och framåtsyftande planering (formativ)",
+          "source": "Föreläsning IUP del 2, 03:14–03:56"
+        }
+      ],
+      "terms": [
+        "hirsh",
+        "iup",
+        "skrom",
+        "framat",
+        "utvsamtal"
+      ]
+    },
+    {
+      "id": "A2",
+      "part": "Del 2 · Saklig, likvärdig och rättvis bedömning",
+      "objectives": "Saklighet och likvärdighet · etik",
+      "text": "Vad är skillnaden mellan distributiv och procedural rättvisa vid bedömning? Ge ett exempel från F-3.",
+      "followups": [
+        {
+          "text": "Kan en bedömning vara procedurellt rättvis och ändå upplevas som orättvis? Hur då?"
+        },
+        {
+          "text": "Vad är skillnaden mellan equality och equity, och hur hänger det ihop med extra anpassningar?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "A2-L1",
+          "text": "Distributiv rättvisa: att själva utfallet, bedömningsbeslutet, upplevs som riktigt",
+          "source": "Atjonen (2018) s. 79"
+        },
+        {
+          "id": "A2-L2",
+          "text": "Procedural rättvisa: att tillvägagångssättet är rättvist och samma för alla",
+          "source": "Atjonen (2018) s. 79"
+        },
+        {
+          "id": "A2-L3",
+          "text": "Elever lägger särskild vikt vid proceduren, även när resultatet är dåligt",
+          "source": "Atjonen (2018) s. 79, med hänvisning till Pepper & Pathak (2008)"
+        },
+        {
+          "id": "A2-L4",
+          "text": "Kopplar till Alm & Colnerud (2015): jämlikhetsprincipen hör till proceduren och förtjänstprincipen till utfallet",
+          "source": "Alm & Colnerud (2015) s. 135, 147"
+        },
+        {
+          "id": "A2-L5",
+          "text": "Equality innebär samma mönster för alla, equity flexibilitet efter behov",
+          "source": "Atjonen (2018) s. 79"
+        }
+      ],
+      "terms": [
+        "distributiv",
+        "procedural",
+        "equality",
+        "equity",
+        "jbf"
+      ]
+    },
+    {
+      "id": "A3",
+      "part": "Del 1 · Bedömningsformer",
+      "objectives": "Bedömningsformer · metoder",
+      "text": "Vad är en portfolio som bedömningsform? När passar den i F-3, och vilka risker finns?",
+      "followups": [
+        {
+          "text": "Vem ska välja vad som läggs in i portfolion, och varför spelar det roll för sakligheten?"
+        },
+        {
+          "text": "Hur kan du använda portfolion vid ett utvecklingssamtal?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "A3-L1",
+          "text": "En systematisk samling elevarbeten över tid, gärna digital (film, ljud)",
+          "source": "McMillan s. 266–325 · Föreläsning Bedömning del 4, 07:19–07:48"
+        },
+        {
+          "id": "A3-L2",
+          "text": "Två typer: growth portfolio (utveckling) och documentation portfolio (prestation mot mål)",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "A3-L3",
+          "text": "Styrningen: lärarstyrd ger jämförbart innehåll, elevstyrd ger varierat och ibland irrelevant innehåll",
+          "source": "Föreläsning Bedömning del 4, 08:30–10:15"
+        },
+        {
+          "id": "A3-L4",
+          "text": "Risker: svag som enda underlag, och läraren kan bli bländad av ytan",
+          "source": "Föreläsning Bedömning del 4, 08:14 och 11:50"
+        },
+        {
+          "id": "A3-L5",
+          "text": "Elevaktiv: självbedömning, synliggör progression, kan användas både formativt och summativt",
+          "source": "Sem. 4, stationen om portfolio"
+        }
+      ],
+      "terms": [
+        "portfolio",
+        "progression",
+        "sjalvbed",
+        "reliabilitet",
+        "individrel"
+      ]
+    },
+    {
+      "id": "A4",
+      "part": "Del 1 · Formativ bedömning",
+      "objectives": "Hur bedömning går till",
+      "text": "Beskriv utgångsbiljett som formativ bedömningsmetod. Vilken typ av kunskap fångar den bra, och vad gör läraren med svaren?",
+      "followups": [
+        {
+          "text": "Hur gör du en utgångsbiljett i förskoleklass, där många elever inte kan skriva än?"
+        },
+        {
+          "text": "Är det formativ bedömning om läraren läser biljetterna men inte ändrar något nästa lektion?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "A4-L1",
+          "text": "En kort fråga eller uppgift i slutet av lektionen som varje elev besvarar för sig",
+          "source": "⚠ McMillan s. 107–167, kontrollera i boken",
+          "verified": false
+        },
+        {
+          "id": "A4-L2",
+          "text": "Svaren används för att planera nästa lektion. Det är det som gör metoden formativ",
+          "source": "Grönlund (2023), den formativa bedömningscykeln"
+        },
+        {
+          "id": "A4-L3",
+          "text": "Matchar mål med metod: passar kunskap och enkel förståelse, sämre för färdigheter och djup förståelse",
+          "source": "McMillan s. 76, matchningstabellen"
+        },
+        {
+          "id": "A4-L4",
+          "text": "Fördel: snabb och alla elever hörs. Nackdel: en ögonblicksbild som ger ytlig information",
+          "source": "Reliabilitet · Föreläsning Saklig och rättvis bedömning"
+        },
+        {
+          "id": "A4-L5",
+          "text": "Anpassning till F-3: bild, tummen upp eller ner, rita i stället för att skriva",
+          "source": "Egen tillämpning",
+          "own": true
+        }
+      ],
+      "terms": [
+        "utgang",
+        "embedded",
+        "formativ",
+        "informell",
+        "formcykel"
+      ]
+    },
+    {
+      "id": "B1",
+      "part": "Del 3 · Nationella riktlinjer",
+      "objectives": "Riktlinjer",
+      "text": "Vad innebär kompensatorisk betygssättning, och varför infördes den med Lgr22?",
+      "followups": [
+        {
+          "text": "Vad betyder det för dig som F-3-lärare, när du inte sätter betyg?"
+        },
+        {
+          "text": "Vilken risk för likvärdigheten kan kompensation medföra?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "B1-L1",
+          "text": "Kunskapskraven från 2011 krävde att allt på en nivå var uppfyllt, och ett svagt område kunde fälla betyget",
+          "source": "Föreläsning Bedömning del 1, 28:15"
+        },
+        {
+          "id": "B1-L2",
+          "text": "Sedan 2022: kriterier för bedömning, och läraren sätter det betyg som bäst motsvarar elevens kunskaper",
+          "source": "Föreläsning Bedömning del 1, 30:45–31:25"
+        },
+        {
+          "id": "B1-L3",
+          "text": "Mindre brister kan vägas upp, men alla kunskaper kan inte kompenseras och E-nivån finns kvar",
+          "source": "Föreläsning Bedömning del 1 · Betyg 4–6, 16:15"
+        },
+        {
+          "id": "B1-L4",
+          "text": "F-3: inga betyg, men skriftliga omdömen jämförs med kriterierna. Senast vårterminen i åk 3 ska alla kriterier användas",
+          "source": "Föreläsning IUP del 2, 15:32"
+        }
+      ],
+      "terms": [
+        "kompensatorisk",
+        "kunskapskrav",
+        "kriterierfb",
+        "relativ",
+        "likvardig"
+      ]
+    },
+    {
+      "id": "B2",
+      "part": "Del 3 · Kommunikation",
+      "objectives": "Riktlinjer · etik",
+      "text": "Hur kommunicerar du en bedömning annorlunda till en elev i åk 1 än till elevens vårdnadshavare? Vilka etiska risker finns med att dokumentera skriftligt?",
+      "followups": [
+        {
+          "text": "Vad får inte stå i ett skriftligt omdöme om kunskaper? Varför?"
+        },
+        {
+          "text": "Hur får du med en sjuårings egen röst i utvecklingssamtalet?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "B2-L1",
+          "text": "Språket anpassas till ålder och mognad men hålls kopplat till kursplanen, vilket är Hirshs dilemma",
+          "source": "Föreläsning IUP del 2, 27:18–28:14"
+        },
+        {
+          "id": "B2-L2",
+          "text": "Utvecklingssamtalet är ett trepartssamtal, minst en gång per termin",
+          "source": "Föreläsning IUP del 2, 00:01–01:54 · Skolverket (2022b)"
+        },
+        {
+          "id": "B2-L3",
+          "text": "Utgår från elevens styrkor och uttrycker positiva förväntningar",
+          "source": "Föreläsning IUP del 2, 25:28 och 26:04"
+        },
+        {
+          "id": "B2-L4",
+          "text": "Etik: dokumentationen följer eleven och kan stämpla, med förväntningar och haloeffekt som följd",
+          "source": "Föreläsning Saklig och rättvis bedömning (förhandsbedömning) · Atjonen (2018)"
+        },
+        {
+          "id": "B2-L5",
+          "text": "Kunskaper hålls isär från uppförande, ansträngning och personlighet",
+          "source": "Jönsson & Klapp (2020), citerad i Föreläsning Saklig och rättvis bedömning"
+        }
+      ],
+      "terms": [
+        "skrom",
+        "hirsh",
+        "utvsamtal",
+        "transparens",
+        "iup"
+      ]
+    },
+    {
+      "id": "B3",
+      "part": "Del 2 · Saklig och rättvis bedömning",
+      "objectives": "Saklighet och likvärdighet",
+      "text": "Vad kännetecknar sakliga och rättvisa kunskapsbedömningar? Ge några exempel.",
+      "followups": [
+        {
+          "text": "Vad kan du konkret göra i en åk 2 för att minska risken för bias?"
+        },
+        {
+          "text": "Ge ett exempel på en bedömning med hög reliabilitet men låg validitet."
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "B3-L1",
+          "text": "Validitet: underlaget är relevant för den slutsats som dras om elevens kunskaper",
+          "source": "McMillan s. 80 · Föreläsning Saklig och rättvis bedömning, bild 18–19"
+        },
+        {
+          "id": "B3-L2",
+          "text": "Reliabilitet: informationen är tillförlitlig, typisk och stabil. Tar upp inre och yttre fel",
+          "source": "McMillan s. 88 · Föreläsning Saklig och rättvis bedömning, bild 31–34"
+        },
+        {
+          "id": "B3-L3",
+          "text": "Samstämmighet mellan mål, undervisning och bedömning",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 29"
+        },
+        {
+          "id": "B3-L4",
+          "text": "Hot: förväntningar, haloeffekt, bias, generositets- eller hårdhetsbias",
+          "source": "McMillan s. 93 ff, 296 · Föreläsning Saklig och rättvis bedömning"
+        },
+        {
+          "id": "B3-L5",
+          "text": "Åtgärder: allsidig bedömning, bedömningsstöd, sambedömning, flera tillfällen",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 37–39 · McMillan figur 3.12, s. 96"
+        }
+      ],
+      "terms": [
+        "saklig",
+        "likvardig",
+        "rattvis",
+        "bias",
+        "relevans",
+        "allsidig"
+      ]
+    },
+    {
+      "id": "B4",
+      "part": "Del 3 · Underlag för omdömen",
+      "objectives": "Riktlinjer · bedömningsmetoder",
+      "text": "Får en lärare använda ett muntligt förhör, t.ex. ett läxförhör, som underlag för ett skriftligt omdöme?",
+      "followups": [
+        {
+          "text": "Vad händer med validiteten om det är det enda underlaget?"
+        },
+        {
+          "text": "Hur dokumenterar du ett muntligt underlag så att det håller?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "B4-L1",
+          "text": "Ja, om förhöret prövar kursplanens mål och kriterier och det som undervisats (mål- och kriterierelaterat)",
+          "source": "Föreläsning IUP del 2, 15:08–15:53"
+        },
+        {
+          "id": "B4-L2",
+          "text": "Allsidig bedömning: förhöret får inte vara det enda underlaget",
+          "source": "Föreläsning IUP del 2, 10:47 · Lgr22"
+        },
+        {
+          "id": "B4-L3",
+          "text": "Validitet: ett förhör fångar främst kunskap och enkel förståelse, inte alla förmågor",
+          "source": "McMillan s. 76"
+        },
+        {
+          "id": "B4-L4",
+          "text": "Reliabilitet: ett enda tillfälle är en ögonblicksbild",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 31–33"
+        }
+      ],
+      "terms": [
+        "informell",
+        "formell",
+        "reliabilitet",
+        "allsidig",
+        "skrom"
+      ]
+    },
+    {
+      "id": "C1",
+      "part": "Del 3 · Dokumentation",
+      "objectives": "Riktlinjer",
+      "text": "Vad är syftet med utvecklingssamtalet, och hur hänger det ihop med den skriftliga IUP:n?",
+      "followups": [
+        {
+          "text": "Hur får du med elevens egen röst när eleven är sju år?"
+        },
+        {
+          "text": "Vad skiljer extra anpassningar från särskilt stöd, och var dokumenteras de?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "C1-L1",
+          "text": "Ett trepartssamtal om kunskapsutveckling och social utveckling, minst en gång per termin",
+          "source": "Föreläsning IUP del 2 · Skolverket (2022b)"
+        },
+        {
+          "id": "C1-L2",
+          "text": "IUP:n har skriftliga omdömen (var eleven är) och framåtsyftande planering (vart och hur)",
+          "source": "Föreläsning IUP del 2, 03:14–03:56, 23:35–25:03"
+        },
+        {
+          "id": "C1-L3",
+          "text": "Hur ofta IUP:n upprättas (en gång per läsår i årskurser utan betyg)",
+          "source": "⚠ Skolverket (2022b), kontrollera",
+          "verified": false
+        },
+        {
+          "id": "C1-L4",
+          "text": "Skolan ansvarar för insatserna, i samråd med hemmet",
+          "source": "Föreläsning IUP del 2, 24:32"
+        },
+        {
+          "id": "C1-L5",
+          "text": "Använder Hirsh (2016) kap. 5 eller ett resultat från OBL1-rollspelet",
+          "source": "Hirsh (2016) s. 64–95"
+        }
+      ],
+      "terms": [
+        "utvsamtal",
+        "iup",
+        "framat",
+        "skrom",
+        "individrel"
+      ]
+    },
+    {
+      "id": "C2",
+      "part": "Del 2 · Rättvis bedömning, forskning",
+      "objectives": "Forskning · saklighet",
+      "text": "Vad visar Alm och Colneruds (2015) studie om varför elever upplever betyg som orättvisa?",
+      "followups": [
+        {
+          "text": "Vad betyder det för skriftliga omdömen i F-3, där det inte ges betyg?"
+        },
+        {
+          "text": "Vad är behovsprincipen, och när blir den ett problem?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "C2-L1",
+          "text": "Studien bygger på lärares egna minnen av att ha blivit orättvist bedömda som elever",
+          "source": "Alm & Colnerud (2015)"
+        },
+        {
+          "id": "C2-L2",
+          "text": "Opålitligt eller atypiskt underlag, t.ex. gitarrexemplet. Kopplar till låg reliabilitet och validitet",
+          "source": "Alm & Colnerud (2015) s. 141 · Föreläsning Saklig och rättvis bedömning, bild 32"
+        },
+        {
+          "id": "C2-L3",
+          "text": "System congruence: läraren följer inte betygssystemet",
+          "source": "Alm & Colnerud (2015) s. 146"
+        },
+        {
+          "id": "C2-L4",
+          "text": "Procedural conciseness: läraren förklarar inte, och följer inte, en tydlig procedur",
+          "source": "Alm & Colnerud (2015) s. 147"
+        },
+        {
+          "id": "C2-L5",
+          "text": "De tre principerna: jämlikhet, behov och förtjänst",
+          "source": "Alm & Colnerud (2015) s. 135"
+        }
+      ],
+      "terms": [
+        "jbf",
+        "distributiv",
+        "procedural",
+        "transparens",
+        "reliabilitet"
+      ]
+    },
+    {
+      "id": "C3",
+      "part": "Del 1 · Formativ bedömning",
+      "objectives": "Begrepp · metoder",
+      "text": "Hur skiljer sig embedded formative assessment från summative-based formative assessment?",
+      "followups": [
+        {
+          "text": "Var hamnar en utgångsbiljett? Motivera."
+        },
+        {
+          "text": "Vad är fördelen och nackdelen med att eleven inte är delaktig i summative-based formative assessment?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "C3-L1",
+          "text": "Embedded: i stunden, under undervisningen, med frågor och observationer",
+          "source": "McMillan s. 107–167"
+        },
+        {
+          "id": "C3-L2",
+          "text": "Summative-based: resultat från prov eller tester används för att planera fortsatt undervisning",
+          "source": "McMillan s. 168–185"
+        },
+        {
+          "id": "C3-L3",
+          "text": "Exempel: RTI, response to intervention, där eleven inte är delaktig",
+          "source": "Föreläsning Framåtsyftande bedömning, 32:05–37:25"
+        },
+        {
+          "id": "C3-L4",
+          "text": "Kopplar till den formativa bedömningscykeln",
+          "source": "Grönlund (2023) figur 1"
+        }
+      ],
+      "terms": [
+        "embedded",
+        "sbfa",
+        "formativ",
+        "summativ",
+        "rti"
+      ]
+    },
+    {
+      "id": "C4",
+      "part": "Del 2 · Etik",
+      "objectives": "Etik",
+      "text": "Vilka etiska aspekter finns i lärares arbete med bedömning? Ge ett konkret dilemma från F-3.",
+      "followups": [
+        {
+          "text": "Vad säger lärarnas yrkesetik? Vems intresse väger tyngst?"
+        },
+        {
+          "text": "Hur hänger etiken ihop med procedural rättvisa?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "C4-L1",
+          "text": "Namnger minst två av Atjonens principer, t.ex. att skapa gott, rättvisa och tillförlitlighet",
+          "source": "Atjonen (2018) s. 69–81"
+        },
+        {
+          "id": "C4-L2",
+          "text": "Ett konkret dilemma, t.ex. behov mot jämlikhet, eller ärlighet mot att uppmuntra",
+          "source": "Atjonen (2018) · Alm & Colnerud (2015)"
+        },
+        {
+          "id": "C4-L3",
+          "text": "Dokumentation som stämplar eleven, med förväntningar som följd",
+          "source": "Föreläsning Saklig och rättvis bedömning"
+        },
+        {
+          "id": "C4-L4",
+          "text": "Hänvisar till lärarnas yrkesetik",
+          "source": "Sveriges Lärare (2023)"
+        }
+      ],
+      "terms": [
+        "transparens",
+        "bias",
+        "hirsh",
+        "distributiv",
+        "equity"
+      ]
+    },
+    {
+      "id": "D1",
+      "part": "Del 1 · Summativ bedömning",
+      "objectives": "Bedömningsmetoder · kvalitet",
+      "text": "Vilka råd skulle du, utifrån kursen, ge en lärarstudent som ska planera och genomföra en summativ bedömning under VFU?",
+      "followups": [
+        {
+          "text": "Hur säkerställer du att provet täcker hela arbetsområdet?"
+        },
+        {
+          "text": "Varför ska den summativa bedömningen ändå ge något formativt?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "D1-L1",
+          "text": "Samstämmighet mellan mål, undervisning och bedömning",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 29"
+        },
+        {
+          "id": "D1-L2",
+          "text": "Matcha mål med metod",
+          "source": "McMillan s. 76"
+        },
+        {
+          "id": "D1-L3",
+          "text": "Representativt urval, innehållsvaliditet och test blueprint (årstidsexemplet)",
+          "source": "McMillan s. 82–83, 172 · Föreläsning Saklig och rättvis bedömning, bild 25–28"
+        },
+        {
+          "id": "D1-L4",
+          "text": "Tydliga instruktioner, bedömningsstöd eller matris, flera tillfällen, sambedömning",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 37–39"
+        },
+        {
+          "id": "D1-L5",
+          "text": "Använder frågelistan på s. 171",
+          "source": "McMillan s. 171"
+        }
+      ],
+      "terms": [
+        "summativ",
+        "provutkast",
+        "innehval",
+        "reliabilitet",
+        "sbfa"
+      ]
+    },
+    {
+      "id": "D2",
+      "part": "Del 3 · Nationella riktlinjer",
+      "objectives": "Riktlinjer",
+      "text": "Redogör för de nationella riktlinjer som styr lärares bedömning och dokumentation i F-3.",
+      "followups": [
+        {
+          "text": "Vad är läraren skyldig att göra, och vad är frivilligt?"
+        },
+        {
+          "text": "Var i Lgr22 står det?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "D2-L1",
+          "text": "Lgr22: allsidig bedömning och kursplanernas kriterier för bedömning",
+          "source": "Lgr22 kap. 2.7 · Föreläsning IUP del 2"
+        },
+        {
+          "id": "D2-L2",
+          "text": "Utvecklingssamtal varje termin, IUP med skriftliga omdömen och framåtsyftande planering",
+          "source": "Skolverket (2022b) · Hirsh (2016)"
+        },
+        {
+          "id": "D2-L3",
+          "text": "Ordinarie anpassningar, extra anpassningar (dokumenteras i IUP:n), särskilt stöd (åtgärdsprogram)",
+          "source": "Föreläsning IUP del 1, 12:19–14:45 · Skolverket (2022a)"
+        },
+        {
+          "id": "D2-L4",
+          "text": "Kartläggning i förskoleklass och tidiga skolår",
+          "source": "Skolverket (2023)"
+        },
+        {
+          "id": "D2-L5",
+          "text": "Skolverkets omdömesblankett får användas men är inte obligatorisk",
+          "source": "Föreläsning IUP del 2, 04:00"
+        }
+      ],
+      "terms": [
+        "kriterierfb",
+        "skrom",
+        "iup",
+        "utvsamtal",
+        "kartlaggning",
+        "extraanp"
+      ]
+    },
+    {
+      "id": "D3",
+      "part": "Del 2 · Begrepp",
+      "objectives": "Saklighet och likvärdighet",
+      "text": "Vad är skillnaden mellan en saklig, en likvärdig och en rättvis bedömning?",
+      "followups": [
+        {
+          "text": "Kan en bedömning vara likvärdig men ändå orättvis mot en enskild elev?"
+        },
+        {
+          "text": "Var kommer distributiv och procedural rättvisa in?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "D3-L1",
+          "text": "Saklig: grundad på relevant underlag om elevens kunskaper, inte på annat (validitet)",
+          "source": "Föreläsning Saklig och rättvis bedömning · McMillan s. 71–105"
+        },
+        {
+          "id": "D3-L2",
+          "text": "Likvärdig: samma grunder oavsett lärare, skola och elev (reliabilitet, interbedömarreliabilitet)",
+          "source": "McMillan · Föreläsning Saklig och rättvis bedömning"
+        },
+        {
+          "id": "D3-L3",
+          "text": "Rättvis: distributiv rättvisa gäller utfallet, procedural rättvisa tillvägagångssättet",
+          "source": "Atjonen (2018) s. 79"
+        },
+        {
+          "id": "D3-L4",
+          "text": "Equality mot equity, med koppling till extra anpassningar",
+          "source": "Atjonen (2018) s. 79"
+        },
+        {
+          "id": "D3-L5",
+          "text": "Ett exempel på bias från Norberg eller Alm & Colnerud",
+          "source": "Norberg (2010) s. 105–119"
+        }
+      ],
+      "terms": [
+        "saklig",
+        "likvardig",
+        "rattvis",
+        "interbed",
+        "bias"
+      ]
+    },
+    {
+      "id": "D4",
+      "part": "Del 1 · Kamrat- och självbedömning",
+      "objectives": "Forskning",
+      "text": "Svensk forskning visar att elever ibland haft svårt att se meningen med kamratåterkoppling, men också att de kan uppleva den som givande. Vad är viktigt för läraren att tänka på för att den ska bli givande?",
+      "followups": [
+        {
+          "text": "Vad behöver en elev i åk 1 kunna innan hen kan ge kamratrespons?"
+        },
+        {
+          "text": "Vad visade Granekull när eleverna använde Skolverkets matris?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "D4-L1",
+          "text": "Eleverna måste förstå målen och kriterierna",
+          "source": "Carr (2008) · Granekull (2016) s. 93–127"
+        },
+        {
+          "id": "D4-L2",
+          "text": "Modellering och träning, t.ex. Austin's Butterfly",
+          "source": "Sem. 5–6"
+        },
+        {
+          "id": "D4-L3",
+          "text": "Ett tryggt klassrumsklimat och relationerna mellan eleverna",
+          "source": "Granekull (2016)"
+        },
+        {
+          "id": "D4-L4",
+          "text": "Hänvisar till Grönlund (2023) om återkoppling",
+          "source": "Grönlund (2023)"
+        }
+      ],
+      "terms": [
+        "kamratbed",
+        "nyckelstrat",
+        "transparens",
+        "bedexempel",
+        "aterkoppling"
+      ]
+    },
+    {
+      "id": "E1",
+      "part": "Del 1 · Bedömningsbegrepp",
+      "objectives": "Begrepp · hur bedömning går till",
+      "text": "Vad är skillnaden mellan informell och formell bedömning? Ge exempel på båda från en F-3-klass.",
+      "followups": [
+        {
+          "text": "Kan en informell bedömning användas summativt? Vad händer då med sakligheten?"
+        },
+        {
+          "text": "Varför behöver en F-3-lärare båda?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "E1-L1",
+          "text": "Informell: löpande och ofta spontan, mitt i undervisningen, t.ex. frågor och observationer",
+          "source": "Begreppslistan · McMillan s. 11–29"
+        },
+        {
+          "id": "E1-L2",
+          "text": "Formell: planerad och strukturerad, och eleverna vet att de bedöms, t.ex. ett prov eller en diagnos",
+          "source": "Begreppslistan · Föreläsning Bedömning del 3"
+        },
+        {
+          "id": "E1-L3",
+          "text": "Ett konkret exempel på vardera från F-3",
+          "source": "Egen tillämpning",
+          "own": true
+        },
+        {
+          "id": "E1-L4",
+          "text": "Informella bedömningar är svåra att dokumentera, vilket gör det riskabelt att använda dem summativt (reliabilitet, förväntningar)",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 9–11 och 31"
+        },
+        {
+          "id": "E1-L5",
+          "text": "Kopplar till före, under och efter undervisningen",
+          "source": "McMillan s. 14–16 · Palmér (2023) s. 1–2"
+        }
+      ],
+      "terms": [
+        "informell",
+        "formell",
+        "embedded",
+        "preassess",
+        "observation"
+      ]
+    },
+    {
+      "id": "E2",
+      "part": "Del 2 · Kvalitet",
+      "objectives": "Saklighet och likvärdighet · begrepp",
+      "text": "Förklara validitet och reliabilitet. Ge ett exempel på en bedömning med hög reliabilitet men låg validitet.",
+      "followups": [
+        {
+          "text": "Vilket av dem är viktigast vid formativ bedömning? Motivera."
+        },
+        {
+          "text": "Hur kan ett urval av uppgifter ge låg innehållsvaliditet?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "E2-L1",
+          "text": "Validitet: om underlaget är relevant för den slutsats som dras om elevens kunskaper",
+          "source": "McMillan s. 80 · Föreläsning Saklig och rättvis bedömning, bild 18–19"
+        },
+        {
+          "id": "E2-L2",
+          "text": "Reliabilitet: om informationen är tillförlitlig, typisk och stabil",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 31–33 · McMillan s. 71–105"
+        },
+        {
+          "id": "E2-L3",
+          "text": "Ett rimligt exempel: att mäta något med säkerhet, men fel sak (t.ex. stavning när målet är berättande)",
+          "source": "Egen tillämpning",
+          "own": true
+        },
+        {
+          "id": "E2-L4",
+          "text": "Inre och yttre fel påverkar reliabiliteten",
+          "source": "McMillan s. 88 · Föreläsning Saklig och rättvis bedömning, bild 34"
+        },
+        {
+          "id": "E2-L5",
+          "text": "Innehållsvaliditet och representativt urval (årstidsexemplet)",
+          "source": "McMillan s. 82 · Föreläsning Saklig och rättvis bedömning, bild 25–27"
+        }
+      ],
+      "terms": [
+        "validitet",
+        "reliabilitet",
+        "innehval",
+        "inrefel",
+        "yttrefel"
+      ]
+    },
+    {
+      "id": "E3",
+      "part": "Del 3 · Riktlinjer",
+      "objectives": "Riktlinjer · forskning",
+      "text": "Vad är syftet med kartläggning i förskoleklass, och hur skiljer den sig från annan bedömning?",
+      "followups": [
+        {
+          "text": "Vad gör läraren när kartläggningen visar att en elev ligger efter?"
+        },
+        {
+          "text": "Ackesjö är kritisk. Håller du med henne?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "E3-L1",
+          "text": "Garantin för tidiga stödinsatser (läsa, skriva, räkna) i skollagen",
+          "source": "Skolverket (2023) · Ackesjö (2021) s. 83"
+        },
+        {
+          "id": "E3-L2",
+          "text": "Obligatoriska kartläggningsmaterial i förskoleklass: Hitta språket och Hitta matematiken",
+          "source": "Skolverket (2023)"
+        },
+        {
+          "id": "E3-L3",
+          "text": "Formativt syfte: anpassa undervisningen och upptäcka stödbehov tidigt, så att stöd sätts in direkt",
+          "source": "Ackesjö (2021) s. 83–84"
+        },
+        {
+          "id": "E3-L4",
+          "text": "Ackesjös kritik: förskoleklassen skolariseras, en testkultur växer och det är oklart vad som egentligen mäts",
+          "source": "Ackesjö (2021) s. 83–90"
+        },
+        {
+          "id": "E3-L5",
+          "text": "Yngre barn lär genom lek, och generiska förmågor (självreglering, lärandeidentitet) är grunden",
+          "source": "Ackesjö (2021) s. 84–85"
+        }
+      ],
+      "terms": [
+        "kartlaggning",
+        "garantin",
+        "skolarisering",
+        "preassess",
+        "extraanp"
+      ]
+    },
+    {
+      "id": "E4",
+      "part": "Del 1 · Bedömningsformer",
+      "objectives": "Bedömningsformer",
+      "text": "När och varför kan det vara lämpligt att använda bedömningsmatriser? Ge ett exempel på hur det kan gå till.",
+      "followups": [
+        {
+          "text": "Vad är riskerna med matriser för yngre elever?"
+        },
+        {
+          "text": "Holistisk eller analytisk, när väljer du vilken?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "E4-L1",
+          "text": "En matris har kriterier och beskrivningar av olika kvalitetsnivåer",
+          "source": "McMillan, ordlistan (rubric)"
+        },
+        {
+          "id": "E4-L2",
+          "text": "Holistisk: en samlad bedömning, snabbare och oftast summativ",
+          "source": "Sem. 4, bilden om matriser · McMillan s. 266–325"
+        },
+        {
+          "id": "E4-L3",
+          "text": "Analytisk: varje kriterium för sig, mer tidskrävande men bättre för formativ återkoppling",
+          "source": "Sem. 4, bilden om matriser"
+        },
+        {
+          "id": "E4-L4",
+          "text": "Ett konkret exempel, t.ex. DiNO-uppgiften Ljuset brinner eller berättelsen i åk 3",
+          "source": "Sem. 4"
+        },
+        {
+          "id": "E4-L5",
+          "text": "Risk: yngre elever kan ha svårt att förstå matrisens språk och använda den",
+          "source": "Granekull (2016) s. 93–127"
+        }
+      ],
+      "terms": [
+        "matris",
+        "analytisk",
+        "kunskapsniva",
+        "transparens",
+        "bedexempel"
+      ]
+    },
+    {
+      "id": "F1",
+      "part": "Del 1 · Bedömning i yngre åldrar",
+      "objectives": "Hur bedömning går till · forskning",
+      "text": "Palmér menar att bedömning är en del av att undervisa. Vad innebär det?",
+      "followups": [
+        {
+          "text": "Beskriv en lektion där det syns."
+        },
+        {
+          "text": "Vad händer om bedömning i stället ses som något som kommer efter undervisningen?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "F1-L1",
+          "text": "Bedömning av yngre elever har i första hand ett formativt syfte",
+          "source": "Palmér (2023) s. 1"
+        },
+        {
+          "id": "F1-L2",
+          "text": "Bedömning sker helst under undervisningen, inte bara före eller efter",
+          "source": "Palmér (2023) s. 1–2"
+        },
+        {
+          "id": "F1-L3",
+          "text": "Syftet är att se styrkor och utvecklingsbehov och planera undervisningen efter det",
+          "source": "Palmér (2023) s. 2"
+        },
+        {
+          "id": "F1-L4",
+          "text": "Varierade former: muntligt, skriftligt, med bilder och genom observationer",
+          "source": "Palmér (2023) s. 4"
+        },
+        {
+          "id": "F1-L5",
+          "text": "Planerad och specifik återkoppling fungerar bättre än spontan",
+          "source": "Palmér (2023) s. 5"
+        }
+      ],
+      "terms": [
+        "formativ",
+        "embedded",
+        "aterkoppling",
+        "observation",
+        "tvaben"
+      ]
+    },
+    {
+      "id": "F2",
+      "part": "Del 2 · Saklighet",
+      "objectives": "Saklighet och likvärdighet · etik",
+      "text": "Vilka hot mot en saklig bedömning lyfter Norberg i en mångkulturell skola? Ge ett exempel.",
+      "followups": [
+        {
+          "text": "Hur skiljer du språkfärdighet från ämneskunskap i en NO-uppgift?"
+        },
+        {
+          "text": "Vad kan du själv göra för att inte förstärka skillnaderna?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "F2-L1",
+          "text": "Kön, klass och etnicitet hänger ihop med skolresultat",
+          "source": "Norberg (2010) s. 105–119 · sem. 9"
+        },
+        {
+          "id": "F2-L2",
+          "text": "Kategoriseringar och förväntningar påverkar vad läraren ser",
+          "source": "Norberg (2010) · Föreläsning Saklig och rättvis bedömning, bild 9–11"
+        },
+        {
+          "id": "F2-L3",
+          "text": "Vad bedöms egentligen? Svenska språket kan skymma ämneskunskapen",
+          "source": "Norberg (2010)"
+        },
+        {
+          "id": "F2-L4",
+          "text": "Kopplar till bias och stereotypa föreställningar om elever",
+          "source": "McMillan s. 93 ff"
+        },
+        {
+          "id": "F2-L5",
+          "text": "Åtgärder: flera bedömningsformer, låta eleven visa kunskap på olika sätt, granska sina uppgifter",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 14"
+        }
+      ],
+      "terms": [
+        "bias",
+        "saklig",
+        "likvardig",
+        "allsidig",
+        "halo"
+      ]
+    },
+    {
+      "id": "F3",
+      "part": "Del 3 · Riktlinjer",
+      "objectives": "Riktlinjer · saklighet",
+      "text": "En elev har extra anpassningar. Hur påverkar det bedömningen? Sänker det kraven?",
+      "followups": [
+        {
+          "text": "Vad är skillnaden mellan att anpassa undervisningen och att anpassa bedömningen?"
+        },
+        {
+          "text": "Är det rättvist mot de andra eleverna?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "F3-L1",
+          "text": "Skiljer ordinarie anpassningar, extra anpassningar och särskilt stöd",
+          "source": "Föreläsning IUP del 1, 12:19–14:45 · Skolverket (2022a)"
+        },
+        {
+          "id": "F3-L2",
+          "text": "Extra anpassningar dokumenteras i utvecklingsplanen, särskilt stöd i ett åtgärdsprogram",
+          "source": "Föreläsning IUP del 1, 12:52 och 14:45"
+        },
+        {
+          "id": "F3-L3",
+          "text": "Anpassningen gäller hur eleven får visa sin kunskap. Kriterierna sänks inte",
+          "source": "McMillan, ordlistan (assessment accommodation)"
+        },
+        {
+          "id": "F3-L4",
+          "text": "Kopplar till equity kontra equality",
+          "source": "Atjonen (2018) s. 79"
+        }
+      ],
+      "terms": [
+        "extraanp",
+        "ordanp",
+        "sarskilt",
+        "atgard",
+        "equity",
+        "accommodation"
+      ]
+    },
+    {
+      "id": "F4",
+      "part": "Del 1 · Summativ bedömning",
+      "objectives": "Bedömningsformer · begrepp",
+      "text": "Vad kännetecknar summativa bedömningar, och vilken plats har de i F-3, där det inte sätts betyg?",
+      "followups": [
+        {
+          "text": "Kan samma prov vara både formativt och summativt? Vad avgör det?"
+        },
+        {
+          "text": "Vad säger Ackesjö om mer bedömning?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "F4-L1",
+          "text": "Görs efter undervisningen och dokumenterar vad eleven kan",
+          "source": "McMillan s. 15 · s. 168–185"
+        },
+        {
+          "id": "F4-L2",
+          "text": "Assessment of learning, till skillnad från assessment for och as learning",
+          "source": "McMillan s. 22, tabell 1.3"
+        },
+        {
+          "id": "F4-L3",
+          "text": "Resultaten kan användas formativt (summative-based formative assessment)",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "F4-L4",
+          "text": "I F-3: skriftliga omdömen, nationella prov i åk 3 och bedömningsstöd",
+          "source": "Föreläsning IUP del 2 · begreppslistan"
+        },
+        {
+          "id": "F4-L5",
+          "text": "Det är användningen, inte metoden, som gör en bedömning formativ eller summativ",
+          "source": "Föreläsning Bedömning del 3 · McMillan"
+        }
+      ],
+      "terms": [
+        "summativ",
+        "sbfa",
+        "np3",
+        "skrom",
+        "bfl"
+      ]
+    },
+    {
+      "id": "G1",
+      "part": "Del 1 · Kunskapsformer",
+      "objectives": "Begrepp och modeller",
+      "text": "Ge ett exempel på ett sätt att beskriva olika kunskapsformer, och förklara hur lärare har nytta av den indelningen när de bedömer.",
+      "followups": [
+        {
+          "text": "Formulera samma lärandemål på två nivåer."
+        },
+        {
+          "text": "Vad fångar taxonomin inte?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "G1-L1",
+          "text": "Läroplanens fyra F: fakta, förståelse, färdighet och förtrogenhet",
+          "source": "Föreläsning Bedömning del 2, 06:40"
+        },
+        {
+          "id": "G1-L2",
+          "text": "Blooms reviderade taxonomi har två dimensioner: kunskapsdimensionen och den kognitiva dimensionen",
+          "source": "Jansson (2011)"
+        },
+        {
+          "id": "G1-L3",
+          "text": "Kunskapsdimensionen: faktakunskap, konceptuell kunskap, procedurkunskap och metakognitiv kunskap",
+          "source": "Jansson (2011)"
+        },
+        {
+          "id": "G1-L4",
+          "text": "Användning: formulera mål på olika nivåer, välja metod och göra ett provutkast",
+          "source": "McMillan s. 49–68, 76 · Föreläsning Saklig och rättvis bedömning, bild 28"
+        },
+        {
+          "id": "G1-L5",
+          "text": "Skiljer kunskapsformer (typer) från kunskapsnivåer (grad)",
+          "source": "Föreläsning Bedömning del 2, 10:12"
+        }
+      ],
+      "terms": [
+        "fyraF",
+        "taxonomi",
+        "kunskapsniva",
+        "provutkast",
+        "samstammighet"
+      ]
+    },
+    {
+      "id": "G2",
+      "part": "Del 1 · Formativ bedömning",
+      "objectives": "Hur bedömning går till",
+      "text": "Vad bör en lärare göra, och inte göra, när hen ställer frågor i formativt syfte? Ge exempel.",
+      "followups": [
+        {
+          "text": "Hur får du med elever som aldrig räcker upp handen?"
+        },
+        {
+          "text": "Vad gör du med ett felaktigt svar?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "G2-L1",
+          "text": "Ställer öppna frågor som kräver resonemang, inte bara ja eller nej",
+          "source": "⚠ McMillan s. 107–167, kontrollera",
+          "verified": false
+        },
+        {
+          "id": "G2-L2",
+          "text": "Ger betänketid innan någon svarar",
+          "source": "⚠ McMillan s. 107–167, kontrollera",
+          "verified": false
+        },
+        {
+          "id": "G2-L3",
+          "text": "Alla elever svarar, t.ex. med minitavlor, i stället för handuppräckning",
+          "source": "Granekull (2016) · McMillan"
+        },
+        {
+          "id": "G2-L4",
+          "text": "Följer upp elevens svar och använder det för att styra lektionen",
+          "source": "McMillan s. 107–167 · Grönlund (2023)"
+        },
+        {
+          "id": "G2-L5",
+          "text": "Undviker ledande frågor och att bara höra de snabbaste eleverna",
+          "source": "⚠ McMillan s. 107–167, kontrollera",
+          "verified": false
+        }
+      ],
+      "terms": [
+        "embedded",
+        "nyckelstrat",
+        "informell",
+        "bias",
+        "aterkoppling"
+      ]
+    },
+    {
+      "id": "G3",
+      "part": "Del 2 · Kvalitet",
+      "objectives": "Saklighet och likvärdighet",
+      "text": "Vad är inre fel (internal error), och hur kan det påverka en bedömnings kvalitet? Jämför med yttre fel.",
+      "followups": [
+        {
+          "text": "Ge ett exempel på vardera från en åk 2-klass."
+        },
+        {
+          "text": "Vad kan läraren göra åt det?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "G3-L1",
+          "text": "Inre fel kommer från eleven själv, t.ex. hälsa, trötthet, oro eller motivation",
+          "source": "McMillan s. 88"
+        },
+        {
+          "id": "G3-L2",
+          "text": "Yttre fel kommer utifrån, t.ex. uppgiftens utformning, instruktioner, miljö eller bedömarens rättning",
+          "source": "McMillan s. 88"
+        },
+        {
+          "id": "G3-L3",
+          "text": "Båda sänker reliabiliteten",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 34"
+        },
+        {
+          "id": "G3-L4",
+          "text": "Åtgärder: flera tillfällen, tydliga instruktioner, korta bedömningar ofta",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 37–39"
+        }
+      ],
+      "terms": [
+        "inrefel",
+        "yttrefel",
+        "reliabilitet",
+        "validitet",
+        "interbed"
+      ]
+    },
+    {
+      "id": "G4",
+      "part": "Del 3 · Dokumentation",
+      "objectives": "Riktlinjer",
+      "text": "Vad är skriftliga omdömen, och när får eleverna dem? Vem är mottagaren?",
+      "followups": [
+        {
+          "text": "Spelar mottagaren roll för hur omdömena skrivs?"
+        },
+        {
+          "text": "Vad får inte stå i ett omdöme?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "G4-L1",
+          "text": "IUP:ns summativa del, med ett omdöme i varje ämne eleven fått undervisning i",
+          "source": "Föreläsning IUP del 2, 03:14"
+        },
+        {
+          "id": "G4-L2",
+          "text": "Mål- och kriterierelaterade: underlaget jämförs med kursplanens kriterier",
+          "source": "Föreläsning IUP del 2, 15:08"
+        },
+        {
+          "id": "G4-L3",
+          "text": "Senast vårterminen i åk 3 används samtliga kriterier",
+          "source": "Föreläsning IUP del 2, 15:32"
+        },
+        {
+          "id": "G4-L4",
+          "text": "Skolverkets omdömesblankett är frivillig",
+          "source": "Föreläsning IUP del 2, 04:00"
+        },
+        {
+          "id": "G4-L5",
+          "text": "Språket ska förstås av elev och vårdnadshavare, men fortfarande vara kopplat till kursplanen",
+          "source": "Föreläsning IUP del 2, 27:18 (Hirsh)"
+        }
+      ],
+      "terms": [
+        "skrom",
+        "kriterierfb",
+        "iup",
+        "hirsh",
+        "kriterierel"
+      ]
+    },
+    {
+      "id": "H1",
+      "part": "Del 1 · Återkoppling",
+      "objectives": "Forskning",
+      "text": "Vilken forskning om återkoppling tycker du är intressant för lärare, och varför?",
+      "followups": [
+        {
+          "text": "När kan återkoppling försämra lärandet?"
+        },
+        {
+          "text": "Vad säger Skolinspektionen om återkopplingen i de tidiga årskurserna?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "H1-L1",
+          "text": "Hattie och Timperleys tre frågor: vart ska jag, var är jag nu, och vad är nästa steg?",
+          "source": "Granekull (2016) · ⚠ s. kontrollera",
+          "verified": false
+        },
+        {
+          "id": "H1-L2",
+          "text": "Den formativa bedömningscykeln och vad återkopplingen ska innehålla",
+          "source": "Grönlund (2023) figur 1, s. 2"
+        },
+        {
+          "id": "H1-L3",
+          "text": "Planerad och specifik återkoppling fungerar bättre än spontan",
+          "source": "Palmér (2023) s. 5"
+        },
+        {
+          "id": "H1-L4",
+          "text": "Skolinspektionen: återkopplingen handlar mest om vad eleverna ska arbeta med, sällan om vad de ska utveckla",
+          "source": "Palmér (2023) s. 5"
+        },
+        {
+          "id": "H1-L5",
+          "text": "Ett F-3-exempel, t.ex. Austin's Butterfly eller kamratrespons i flera steg",
+          "source": "Sem. 5–6 · Palmér (2023) s. 3"
+        }
+      ],
+      "terms": [
+        "aterkoppling",
+        "formcykel",
+        "nyckelproc",
+        "kamratbed",
+        "tvaben"
+      ]
+    },
+    {
+      "id": "H2",
+      "part": "Del 1 · Bedömningsformer",
+      "objectives": "Bedömningsformer",
+      "text": "Vad kännetecknar ett tillämpningsprov (performance assessment)? Vilka styrkor och svagheter har det?",
+      "followups": [
+        {
+          "text": "Bedömer du det holistiskt eller analytiskt? Varför?"
+        },
+        {
+          "text": "Vilken kunskapsform passar det bäst för?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "H2-L1",
+          "text": "Eleven utför en aktivitet eller skapar en produkt",
+          "source": "McMillan, ordlistan · s. 266–325"
+        },
+        {
+          "id": "H2-L2",
+          "text": "Avgränsade (restricted) och utvidgade (extended) uppgifter",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "H2-L3",
+          "text": "Passar färdigheter och produkter bäst, enligt matchningstabellen",
+          "source": "McMillan s. 76"
+        },
+        {
+          "id": "H2-L4",
+          "text": "Kan vara autentiskt, alltså likna verkliga uppgifter",
+          "source": "McMillan, ordlistan (authentic)"
+        },
+        {
+          "id": "H2-L5",
+          "text": "Svagheter: tidskrävande, svårare att bedöma tillförlitligt, behöver kriterier eller matris",
+          "source": "McMillan s. 266–325 · Föreläsning Bedömning del 4"
+        }
+      ],
+      "terms": [
+        "tillampning",
+        "autentisk",
+        "matris",
+        "interbed",
+        "alternativ"
+      ]
+    },
+    {
+      "id": "H3",
+      "part": "Del 2 · Saklighet",
+      "objectives": "Saklighet och likvärdighet",
+      "text": "Nämn tre faktorer som kan påverka en bedömnings saklighet och likvärdighet. Vilka av dem kan läraren själv påverka?",
+      "followups": [
+        {
+          "text": "Vad gör du konkret i morgon i en åk 2?"
+        },
+        {
+          "text": "Varför väger lärare in ansträngning, och varför är det ett problem?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "H3-L1",
+          "text": "Förväntningar och förhandsbedömning, t.ex. syskon, första intrycket eller haloeffekten",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 9–11 · McMillan s. 296"
+        },
+        {
+          "id": "H3-L2",
+          "text": "Bias och stereotypa föreställningar om elever",
+          "source": "McMillan s. 93 ff · Norberg (2010)"
+        },
+        {
+          "id": "H3-L3",
+          "text": "Annat än kunskaper vägs in, t.ex. ansträngning, uppförande eller aktivitet",
+          "source": "Jönsson & Klapp (2020), citerad i Föreläsning Saklig och rättvis bedömning, bild 3"
+        },
+        {
+          "id": "H3-L4",
+          "text": "Opålitligt eller atypiskt underlag",
+          "source": "Alm & Colnerud (2015) s. 141"
+        },
+        {
+          "id": "H3-L5",
+          "text": "Olika bedömare bedömer olika. Sambedömning hjälper",
+          "source": "Begreppslistan (interbedömarreliabilitet) · Föreläsning Saklig och rättvis bedömning, bild 39"
+        }
+      ],
+      "terms": [
+        "halo",
+        "bias",
+        "relevans",
+        "interbed",
+        "inrefel"
+      ]
+    },
+    {
+      "id": "H4",
+      "part": "Del 3 · Kommunikation",
+      "objectives": "Riktlinjer · kommunikation",
+      "text": "Du ska hålla föräldramöte i åk 1. Förklara för vårdnadshavarna vad utvecklingssamtal, IUP och skriftliga omdömen är, och vad de innebär för deras barn.",
+      "followups": [
+        {
+          "text": "En förälder frågar: Varför får mitt barn inga betyg?"
+        },
+        {
+          "text": "Hur skriver du så att både barnet och föräldern förstår?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "H4-L1",
+          "text": "Utvecklingssamtalet är ett trepartssamtal, minst en gång per termin",
+          "source": "Föreläsning IUP del 2, 00:01–01:54"
+        },
+        {
+          "id": "H4-L2",
+          "text": "IUP:n har två delar: skriftliga omdömen och framåtsyftande planering",
+          "source": "Föreläsning IUP del 2, 03:14–03:56"
+        },
+        {
+          "id": "H4-L3",
+          "text": "Omdömena utgår från kursplanens kriterier, inte från jämförelser med andra barn",
+          "source": "Föreläsning IUP del 2, 15:08"
+        },
+        {
+          "id": "H4-L4",
+          "text": "Skolan ansvarar för insatserna, och hemmet är med i samråd",
+          "source": "Föreläsning IUP del 2, 24:32"
+        },
+        {
+          "id": "H4-L5",
+          "text": "Ett begripligt språk, positiva förväntningar och elevens styrkor",
+          "source": "Föreläsning IUP del 2, 25:28–28:14 · sem. 10"
+        }
+      ],
+      "terms": [
+        "utvsamtal",
+        "iup",
+        "skrom",
+        "framat",
+        "kriterierel"
+      ]
+    },
+    {
+      "id": "I1",
+      "part": "Del 1 · Bedömningsbegrepp",
+      "objectives": "Begrepp och modeller · riktlinjer",
+      "text": "Vad är skillnaden mellan kriterierelaterad, normrelaterad och individrelaterad bedömning? Vilken av dem gäller för skriftliga omdömen i F-3?",
+      "followups": [
+        {
+          "text": "Varför övergav Sverige den relativa betygsskalan?"
+        },
+        {
+          "text": "När är det ändå klokt att jämföra eleven med sig själv?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "I1-L1",
+          "text": "Kriterierelaterad: jämförs med fastställda kriterier, inte med andra elever",
+          "source": "Begreppslistan · McMillan, ordlistan"
+        },
+        {
+          "id": "I1-L2",
+          "text": "Normrelaterad: relativ placering, den relativa betygsskalan fram till 1994",
+          "source": "Föreläsning Bedömning del 1, 12:50"
+        },
+        {
+          "id": "I1-L3",
+          "text": "Problemet med normrelatering på klassnivå",
+          "source": "Föreläsning Bedömning del 1, 21:34"
+        },
+        {
+          "id": "I1-L4",
+          "text": "Individrelaterad: mot elevens egna tidigare prestationer, används i samtal",
+          "source": "Föreläsning Bedömning del 3, 23:32 · Föreläsning IUP del 1, 16:02"
+        },
+        {
+          "id": "I1-L5",
+          "text": "Skriftliga omdömen jämförs med kursplanens kriterier, i första hand kriterierelaterat",
+          "source": "Föreläsning IUP del 2, 15:08"
+        }
+      ],
+      "terms": [
+        "kriterierel",
+        "normrel",
+        "individrel",
+        "kriterierfb",
+        "skrom",
+        "relativ"
+      ]
+    },
+    {
+      "id": "I2",
+      "part": "Del 2 · Formativ bedömning",
+      "objectives": "Hur bedömning går till · modeller",
+      "text": "Formativ bedömning brukar beskrivas med tre nyckelprocesser och fem nyckelstrategier. Beskriv dem och visa hur de kan se ut under en lektion i åk 2.",
+      "followups": [
+        {
+          "text": "Vilken av strategierna är svårast med sjuåringar, och varför?"
+        },
+        {
+          "text": "Hur vet du att bedömningen faktiskt var formativ?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "I2-L1",
+          "text": "Tre nyckelprocesser: var är eleven, vart ska eleven och hur når eleven dit",
+          "source": "Föreläsning Bedömning del 3, 03:54 · Föreläsning Framåtsyftande bedömning 19:46"
+        },
+        {
+          "id": "I2-L2",
+          "text": "Fem nyckelstrategier, korsade med aktörerna lärare, elev och kamrat",
+          "source": "Föreläsning Framåtsyftande bedömning 20:39–22:31 · Granekull"
+        },
+        {
+          "id": "I2-L3",
+          "text": "De två benen: stödja elevens lärande och anpassa undervisningen",
+          "source": "Föreläsning Bedömning del 3, 05:47"
+        },
+        {
+          "id": "I2-L4",
+          "text": "Ett konkret lektionsexempel där minst tre strategier syns",
+          "source": "Egen tillämpning",
+          "own": true
+        },
+        {
+          "id": "I2-L5",
+          "text": "Anpassning till yngre elever: bildstöd, muntligt, träning i kamratrespons",
+          "source": "Palmér (2023) s. 3–4"
+        }
+      ],
+      "terms": [
+        "nyckelproc",
+        "nyckelstrat",
+        "tvaben",
+        "kamratbed",
+        "sjalvbed",
+        "transparens"
+      ]
+    },
+    {
+      "id": "I3",
+      "part": "Del 3 · Kvalitet",
+      "objectives": "Saklighet och likvärdighet",
+      "text": "Vad innebär det att en bedömning ska vara allsidig? Varför räcker det inte med ett enda prov som underlag för ett omdöme?",
+      "followups": [
+        {
+          "text": "Hur dokumenterar du informella bedömningar så att de kan bli underlag?"
+        },
+        {
+          "text": "Kan allsidighet bli orättvist?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "I3-L1",
+          "text": "Allsidig: varierade metoder och situationer så att alla delar prövas",
+          "source": "Begreppslistan ⚠ · Lgr22 kap. 2.7 ⚠",
+          "verified": false
+        },
+        {
+          "id": "I3-L2",
+          "text": "Ett prov täcker sällan hela området: innehållsvaliditet",
+          "source": "McMillan s. 82 · Föreläsning Saklig och rättvis bedömning, bild 25–27"
+        },
+        {
+          "id": "I3-L3",
+          "text": "Ett enda tillfälle påverkas av inre och yttre fel, så reliabiliteten blir låg",
+          "source": "McMillan s. 88 · Föreläsning Saklig och rättvis bedömning, bild 34"
+        },
+        {
+          "id": "I3-L4",
+          "text": "Elever visar kunskap på olika sätt: muntligt, skriftligt, med bilder och genom observation",
+          "source": "Palmér (2023) s. 4 · Föreläsning Saklig och rättvis bedömning, bild 14"
+        },
+        {
+          "id": "I3-L5",
+          "text": "Informella bedömningar måste dokumenteras för att kunna vara underlag",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 9–11 och 31"
+        }
+      ],
+      "terms": [
+        "allsidig",
+        "innehval",
+        "reliabilitet",
+        "informell",
+        "bias",
+        "observation"
+      ]
+    },
+    {
+      "id": "I4",
+      "part": "Del 4 · Riktlinjer",
+      "objectives": "Nationella riktlinjer · dokumentation",
+      "text": "Vad är skillnaden mellan ordinarie anpassningar, extra anpassningar och särskilt stöd? Hur hänger de ihop med lärarens bedömningar?",
+      "followups": [
+        {
+          "text": "Var dokumenteras vad?"
+        },
+        {
+          "text": "Sänker extra anpassningar kraven för eleven?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "I4-L1",
+          "text": "Ordinarie anpassningar: för alla, behöver inte dokumenteras",
+          "source": "Föreläsning IUP del 1, 12:19"
+        },
+        {
+          "id": "I4-L2",
+          "text": "Extra anpassningar: för en elev, inget formellt beslut, dokumenteras i utvecklingsplanen",
+          "source": "Föreläsning IUP del 1, 12:52"
+        },
+        {
+          "id": "I4-L3",
+          "text": "Särskilt stöd: anmäls, utreds och beslutas, dokumenteras i åtgärdsprogram",
+          "source": "Föreläsning IUP del 1, 14:11 och 14:45"
+        },
+        {
+          "id": "I4-L4",
+          "text": "Bedömningen visar behovet: formativ bedömnings andra ben, anpassa undervisningen",
+          "source": "Föreläsning Bedömning del 3, 05:47"
+        },
+        {
+          "id": "I4-L5",
+          "text": "Kravnivån ändras inte, bara vägen dit: equity",
+          "source": "Atjonen (2018) s. 79"
+        }
+      ],
+      "terms": [
+        "ordanp",
+        "extraanp",
+        "sarskilt",
+        "atgard",
+        "equity",
+        "tvaben"
+      ]
+    },
+    {
+      "id": "J1",
+      "part": "Del 1 · Metoder",
+      "objectives": "Bedömningsmetoder · kvalitet",
+      "text": "Du ska göra ett skriftligt prov i matematik för åk 3. Hur ser du till att provet faktiskt mäter det ni har arbetat med?",
+      "followups": [
+        {
+          "text": "När skulle du välja slutna uppgifter, och när öppna?"
+        },
+        {
+          "text": "Vad gör du med resultatet efteråt?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "J1-L1",
+          "text": "Provutkast: tabell över mål och uppgiftstyper",
+          "source": "McMillan, ordlistan (test blueprint)"
+        },
+        {
+          "id": "J1-L2",
+          "text": "Samstämmighet mellan mål, undervisning och bedömning, och undervisningsvaliditet",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 29 · McMillan, ordlistan"
+        },
+        {
+          "id": "J1-L3",
+          "text": "Matcha metod mot mål enligt matchningstabellen",
+          "source": "McMillan s. 76"
+        },
+        {
+          "id": "J1-L4",
+          "text": "Slutna kontra öppna uppgifter, med för- och nackdelar",
+          "source": "McMillan, ordlistan · Begreppslistan"
+        },
+        {
+          "id": "J1-L5",
+          "text": "Resultatet används formativt efteråt: provsvarsanalys, summative-based formative",
+          "source": "McMillan, ordlistan"
+        }
+      ],
+      "terms": [
+        "provutkast",
+        "undervval",
+        "samstammighet",
+        "innehval",
+        "slutna",
+        "oppna",
+        "provanalys"
+      ]
+    },
+    {
+      "id": "J2",
+      "part": "Del 2 · Metoder i F-3",
+      "objectives": "Hur bedömning går till · F-3",
+      "text": "Hur kan observation användas som bedömningsmetod i förskoleklass och åk 1? Vad behöver läraren tänka på?",
+      "followups": [
+        {
+          "text": "Hur gör du observationen till ett underlag som håller?"
+        },
+        {
+          "text": "Vilka bedömarfel hotar en observation mest?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "J2-L1",
+          "text": "Lärarobservation och anekdotiska anteckningar",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "J2-L2",
+          "text": "Yngre barn visar kunnande i handling och lek, inte bara i skrift",
+          "source": "Ackesjö (2021) s. 84–85 · Palmér (2023) s. 4"
+        },
+        {
+          "id": "J2-L3",
+          "text": "Informell bedömning dokumenteras sällan, vilket gör den svår att använda som underlag",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 9–11 och 31"
+        },
+        {
+          "id": "J2-L4",
+          "text": "Risk: förväntningar och haloeffekt påverkar vad läraren ser",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 9–11 · McMillan s. 296"
+        },
+        {
+          "id": "J2-L5",
+          "text": "Fler observationstillfällen och tydliga kriterier höjer reliabiliteten",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 31–34"
+        }
+      ],
+      "terms": [
+        "observation",
+        "informell",
+        "embedded",
+        "halo",
+        "reliabilitet",
+        "skolarisering"
+      ]
+    },
+    {
+      "id": "J3",
+      "part": "Del 3 · Metoder",
+      "objectives": "Bedömningsmetoder · för- och nackdelar",
+      "text": "Vad är en autentisk bedömning? Ge ett exempel från F-3 och diskutera för- och nackdelar.",
+      "followups": [
+        {
+          "text": "Hur skiljer den sig från en alternativ bedömningsform?"
+        },
+        {
+          "text": "Hur gör du bedömningen likvärdig mellan grupper?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "J3-L1",
+          "text": "Uppgifter som speglar verkliga sammanhang",
+          "source": "McMillan, ordlistan (authentic)"
+        },
+        {
+          "id": "J3-L2",
+          "text": "Hör ihop med tillämpningsprov: eleven utför eller skapar något",
+          "source": "McMillan, ordlistan · s. 266–325"
+        },
+        {
+          "id": "J3-L3",
+          "text": "Alternativ bedömningsform beror på ämnet: sockerkakan",
+          "source": "Föreläsning Bedömning del 3, 19:25"
+        },
+        {
+          "id": "J3-L4",
+          "text": "Nackdelar: tidskrävande, svårare att bedöma tillförlitligt, kräver kriterier eller matris",
+          "source": "McMillan s. 266–325 · Föreläsning Bedömning del 4"
+        },
+        {
+          "id": "J3-L5",
+          "text": "Ett konkret F-3-exempel, t.ex. låtsasaffär",
+          "source": "Egen tillämpning",
+          "own": true
+        }
+      ],
+      "terms": [
+        "autentisk",
+        "tillampning",
+        "alternativ",
+        "matris",
+        "interbed",
+        "validitet"
+      ]
+    },
+    {
+      "id": "J4",
+      "part": "Del 4 · Formativ bedömning",
+      "objectives": "Hur bedömning går till · elevens delaktighet",
+      "text": "Hur kan självbedömning användas med yngre elever? Vad krävs för att den ska fungera?",
+      "followups": [
+        {
+          "text": "Vad gör du om eleven bedömer sig själv mycket högre än du gör?"
+        },
+        {
+          "text": "Hur hänger självbedömning ihop med bedömning som lärande?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "J4-L1",
+          "text": "Elevens egen värdering av sitt arbete mot kriterier",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "J4-L2",
+          "text": "Kräver att eleven förstår kriterierna: transparens och bedömningsexempel",
+          "source": "Begreppslistan ⚠ · McMillan, ordlistan",
+          "verified": false
+        },
+        {
+          "id": "J4-L3",
+          "text": "Bedömning som lärande: eleven delaktig i bedömningen",
+          "source": "Föreläsning Bedömning del 3, 02:44"
+        },
+        {
+          "id": "J4-L4",
+          "text": "Nyckelstrategi 5: eleven som ägare av sitt lärande",
+          "source": "Föreläsning Framåtsyftande bedömning 20:39–22:31"
+        },
+        {
+          "id": "J4-L5",
+          "text": "Anpassning till F-3: bilder, trafikljus, samtal i stället för text",
+          "source": "Egen tillämpning",
+          "own": true
+        }
+      ],
+      "terms": [
+        "sjalvbed",
+        "bfl",
+        "transparens",
+        "nyckelstrat",
+        "bedexempel",
+        "laranderal"
+      ]
+    },
+    {
+      "id": "K1",
+      "part": "Del 1 · Saklighet",
+      "objectives": "Faktorer som påverkar saklighet",
+      "text": "En lärare har tidigare undervisat ett äldre syskon till en elev och har vissa förväntningar. Vilka bedömarfel kan uppstå, och hur kan läraren motverka dem?",
+      "followups": [
+        {
+          "text": "Vilka andra förväntningar än syskon kan påverka?"
+        },
+        {
+          "text": "Vad säger forskningen om hur stort problemet är?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "K1-L1",
+          "text": "Förväntningar och haloeffekten",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 9–11 · McMillan s. 296"
+        },
+        {
+          "id": "K1-L2",
+          "text": "Generositets-, hårdhets- och centraltendensfel",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "K1-L3",
+          "text": "Bias: något annat än kunnandet påverkar",
+          "source": "McMillan, ordlistan · Norberg (2010) s. 105–119"
+        },
+        {
+          "id": "K1-L4",
+          "text": "Motåtgärder: tydliga kriterier, bedömningsexempel, sambedömning, flera tillfällen",
+          "source": "Föreläsning Saklig och rättvis bedömning, bild 37–39 · McMillan figur 3.12, s. 96"
+        },
+        {
+          "id": "K1-L5",
+          "text": "Relevans: bedöm kunskapen, inte uppförande eller familj",
+          "source": "Begreppslistan ⚠",
+          "verified": false
+        }
+      ],
+      "terms": [
+        "halo",
+        "bias",
+        "generositet",
+        "bedexempel",
+        "interbed",
+        "relevans"
+      ]
+    },
+    {
+      "id": "K2",
+      "part": "Del 2 · Rättvisa",
+      "objectives": "Saklighet och rättvisa · etik",
+      "text": "Vad är skillnaden mellan equality och equity i bedömning? Ge ett exempel där samma behandling för alla blir orättvis.",
+      "followups": [
+        {
+          "text": "Hur kopplar det till distributiv och procedural rättvisa?"
+        },
+        {
+          "text": "Hur förklarar du för klassen att en elev får mer tid?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "K2-L1",
+          "text": "Equality: samma mönster för alla. Equity: flexibilitet efter behov",
+          "source": "Atjonen (2018) s. 79"
+        },
+        {
+          "id": "K2-L2",
+          "text": "Distributiv och procedural rättvisa",
+          "source": "Atjonen (2018) s. 79"
+        },
+        {
+          "id": "K2-L3",
+          "text": "Anpassad provsituation utan att målet ändras",
+          "source": "McMillan, ordlistan (accommodation)"
+        },
+        {
+          "id": "K2-L4",
+          "text": "Jämlikhet, behov och förtjänst",
+          "source": "Alm & Colnerud (2015) s. 135"
+        },
+        {
+          "id": "K2-L5",
+          "text": "Ett konkret F-3-exempel, t.ex. uppläsning för en elev med lässvårigheter i ett NO-prov",
+          "source": "Egen tillämpning",
+          "own": true
+        }
+      ],
+      "terms": [
+        "equality",
+        "equity",
+        "distributiv",
+        "procedural",
+        "accommodation",
+        "jbf"
+      ]
+    },
+    {
+      "id": "K3",
+      "part": "Del 3 · Konsekvenser",
+      "objectives": "Konsekvenser av bedömning · forskning",
+      "text": "Vad är konsekvensvaliditet? Ge exempel på oavsedda konsekvenser av bedömning i F-3, t.ex. av nationella prov eller kartläggning.",
+      "followups": [
+        {
+          "text": "Vilka avsedda konsekvenser finns?"
+        },
+        {
+          "text": "Vad kan läraren själv göra för att minska de oavsedda?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "K3-L1",
+          "text": "Konsekvenser av bedömningen och användningen, avsedda och oavsedda",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "K3-L2",
+          "text": "Undervisningen smalnar av mot det som provet prövar",
+          "source": "Begreppslistan ⚠ exemplet",
+          "verified": false
+        },
+        {
+          "id": "K3-L3",
+          "text": "Ackesjö: testkultur och skolarisering av förskoleklassen",
+          "source": "Ackesjö (2021) s. 83–90"
+        },
+        {
+          "id": "K3-L4",
+          "text": "Nationella proven i åk 3 ger inga betyg, men påverkar ändå undervisningen",
+          "source": "Begreppslistan ⚠ · Föreläsning IUP del 2",
+          "verified": false
+        },
+        {
+          "id": "K3-L5",
+          "text": "Konsekvens för eleven: självbild och motivation",
+          "source": "⚠ Egen tillämpning",
+          "verified": false
+        }
+      ],
+      "terms": [
+        "konsekval",
+        "np3",
+        "kartlaggning",
+        "skolarisering",
+        "samstammighet",
+        "validitet"
+      ]
+    },
+    {
+      "id": "K4",
+      "part": "Del 4 · Etik",
+      "objectives": "Etiska aspekter · rättssäkerhet",
+      "text": "Vad innebär transparens i bedömning, och varför kan det ses som en fråga om rättssäkerhet?",
+      "followups": [
+        {
+          "text": "Hur gör du kriterier begripliga för en sexåring?"
+        },
+        {
+          "text": "Kan för mycket transparens få nackdelar?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "K4-L1",
+          "text": "Eleven vet i förväg vad som bedöms, hur och mot vilka kriterier",
+          "source": "Begreppslistan ⚠",
+          "verified": false
+        },
+        {
+          "id": "K4-L2",
+          "text": "Procedural rättvisa: elever lägger stor vikt vid proceduren",
+          "source": "Atjonen (2018) s. 79"
+        },
+        {
+          "id": "K4-L3",
+          "text": "Alm & Colnerud: orättvisa när läraren inte förklarar eller följer en tydlig procedur (procedural conciseness)",
+          "source": "Alm & Colnerud (2015) s. 147"
+        },
+        {
+          "id": "K4-L4",
+          "text": "Nyckelstrategi 1: klargöra mål och kriterier",
+          "source": "Föreläsning Framåtsyftande bedömning 20:39–22:31"
+        },
+        {
+          "id": "K4-L5",
+          "text": "Bedömningsexempel gör kriterierna begripliga",
+          "source": "McMillan, ordlistan"
+        }
+      ],
+      "terms": [
+        "transparens",
+        "laranderal",
+        "procedural",
+        "nyckelstrat",
+        "bedexempel",
+        "jbf"
+      ]
+    },
+    {
+      "id": "L1",
+      "part": "Del 1 · Riktlinjer",
+      "objectives": "Nationella riktlinjer · utveckling av bedömningsformer",
+      "text": "Beskriv hur det svenska betygssystemet har förändrats från relativa betyg till kriterier för bedömning 2022. Vad betyder det för en lärare i F-3, där det inte sätts betyg?",
+      "followups": [
+        {
+          "text": "Varför ersattes kunskapskraven?"
+        },
+        {
+          "text": "Vad är skillnaden mellan kriterier för bedömning och kunskapskrav?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "L1-L1",
+          "text": "Absoluta betyg tidigt 1900-tal, sedan relativa (normrelaterade) fram till 1994",
+          "source": "Föreläsning Bedömning del 1, 08:12 och 12:50"
+        },
+        {
+          "id": "L1-L2",
+          "text": "Kunskapskrav 2011: allt på en nivå måste vara uppfyllt",
+          "source": "Föreläsning Bedömning del 1, 28:15"
+        },
+        {
+          "id": "L1-L3",
+          "text": "2022: kriterier för bedömning och kompensatorisk betygssättning",
+          "source": "Föreläsning Bedömning del 1, 30:45–30:53"
+        },
+        {
+          "id": "L1-L4",
+          "text": "I F-3 används kriterierna för skriftliga omdömen, alla senast vt åk 3",
+          "source": "Föreläsning IUP del 2, 15:32"
+        },
+        {
+          "id": "L1-L5",
+          "text": "Kopplar systemet till rättvisa eller likvärdighet",
+          "source": "Atjonen (2018) s. 79 · Alm & Colnerud (2015)"
+        }
+      ],
+      "terms": [
+        "relativ",
+        "kunskapskrav",
+        "kompensatorisk",
+        "kriterierfb",
+        "normrel",
+        "kriterierel"
+      ]
+    },
+    {
+      "id": "L2",
+      "part": "Del 2 · Forskning",
+      "objectives": "Begrepp och modeller · forskning",
+      "text": "Vad menas med framåtsyftande bedömning, och vad är response to intervention (RTI)? Vilka risker ser du med RTI?",
+      "followups": [
+        {
+          "text": "Hur skiljer sig RTI från embedded formative assessment?"
+        },
+        {
+          "text": "Var finns eleven i RTI?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "L2-L1",
+          "text": "Framåtsyftande bedömning: formativ bedömning och RTI",
+          "source": "Föreläsning Framåtsyftande bedömning 01:18, 36:29"
+        },
+        {
+          "id": "L2-L2",
+          "text": "RTI: återkommande standardiserade test, evidensbaserade metoder och grupper efter behov",
+          "source": "Föreläsning Framåtsyftande bedömning 32:05"
+        },
+        {
+          "id": "L2-L3",
+          "text": "Läraren har hela ansvaret, eleven är inte delaktig",
+          "source": "Föreläsning Framåtsyftande bedömning 37:25"
+        },
+        {
+          "id": "L2-L4",
+          "text": "RTI som exempel på summative-based formative assessment",
+          "source": "McMillan, ordlistan"
+        },
+        {
+          "id": "L2-L5",
+          "text": "Kontrast mot bedömning som lärande, där eleven är delaktig",
+          "source": "Föreläsning Bedömning del 3, 02:44"
+        }
+      ],
+      "terms": [
+        "framatbed",
+        "rti",
+        "sbfa",
+        "embedded",
+        "bfl"
+      ]
+    },
+    {
+      "id": "L3",
+      "part": "Del 3 · Dokumentation",
+      "objectives": "Riktlinjer · dokumentation · kommunikation",
+      "text": "Vad är den framåtsyftande planeringen i IUP:n? Hur skriver du den så att den blir användbar för eleven och vårdnadshavarna?",
+      "followups": [
+        {
+          "text": "Vem ansvarar för att planen genomförs?"
+        },
+        {
+          "text": "Vad får inte stå i en IUP?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "L3-L1",
+          "text": "IUP:ns formativa del, med omdömena som grund",
+          "source": "Föreläsning IUP del 2, 03:33"
+        },
+        {
+          "id": "L3-L2",
+          "text": "Utgår från styrkor, förutsättningar och intressen",
+          "source": "Föreläsning IUP del 2, 25:20"
+        },
+        {
+          "id": "L3-L3",
+          "text": "Skolan ansvarar för insatserna, i samråd med hemmet",
+          "source": "Föreläsning IUP del 2, 24:32"
+        },
+        {
+          "id": "L3-L4",
+          "text": "Språket: begripligt för eleven men kopplat till kursplanen",
+          "source": "Föreläsning IUP del 2, 27:18 (Hirsh)"
+        },
+        {
+          "id": "L3-L5",
+          "text": "Konkret: vad eleven ska utveckla och hur, så att det går att följa upp",
+          "source": "Egen tillämpning",
+          "own": true
+        }
+      ],
+      "terms": [
+        "framat",
+        "iup",
+        "skrom",
+        "utvsamtal",
+        "hirsh",
+        "extraanp"
+      ]
+    },
+    {
+      "id": "L4",
+      "part": "Del 4 · Riktlinjer",
+      "objectives": "Nationella riktlinjer · likvärdighet",
+      "text": "Vad är syftet med nationella prov i åk 3 och bedömningsstöd i lägre årskurser? Hur använder du resultaten, och vad ska du inte använda dem till?",
+      "followups": [
+        {
+          "text": "Är de nationella proven i åk 3 high-stakes?"
+        },
+        {
+          "text": "Vad gör du om provet och din egen bedömning inte stämmer?"
+        }
+      ],
+      "listenFor": [
+        {
+          "id": "L4-L1",
+          "text": "Prov i svenska/sva och matematik i åk 3, och bedömningsstöd tidigare",
+          "source": "Begreppslistan ⚠ · Föreläsning IUP del 2",
+          "verified": false
+        },
+        {
+          "id": "L4-L2",
+          "text": "Syftet är att stödja en likvärdig bedömning",
+          "source": "Begreppslistan ⚠ · McMillan",
+          "verified": false
+        },
+        {
+          "id": "L4-L3",
+          "text": "Ett underlag bland flera, inte det enda: allsidig bedömning",
+          "source": "Begreppslistan ⚠ · Föreläsning Saklig och rättvis bedömning, bild 37–39",
+          "verified": false
+        },
+        {
+          "id": "L4-L4",
+          "text": "Resultaten kan användas formativt för att planera undervisningen",
+          "source": "McMillan, ordlistan (summative-based)"
+        },
+        {
+          "id": "L4-L5",
+          "text": "Risk: undervisningen smalnar av mot provet (konsekvensvaliditet)",
+          "source": "McMillan, ordlistan · ⚠ exemplet",
+          "verified": false
+        }
+      ],
+      "terms": [
+        "np3",
+        "likvardig",
+        "allsidig",
+        "sbfa",
+        "kriterierel",
+        "konsekval"
+      ]
+    }
+  ]
+}

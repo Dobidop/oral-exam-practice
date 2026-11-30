@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "terms.schema.json",
+  "title": "Course pack: terms.json",
+  "type": "object",
+  "required": ["terms"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "term", "definition", "source"],
+        "properties": {
+          "id": { "type": "string" },
+          "term": { "type": "string" },
+          "category": { "type": "string" },
+          "definition": { "type": "string" },
+          "scenario": { "type": "string", "description": "A concrete classroom example" },
+          "scenarioIsOwn": { "type": "boolean", "description": "true when the scenario is the author's own example, not from the source" },
+          "source": { "type": "string" },
+          "verified": { "type": "boolean", "description": "false until a human has checked it against the source (shown with ⚠)" }
+        }
+      }
+    }
+  }
+}

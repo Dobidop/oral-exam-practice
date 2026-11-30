@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pack.schema.json",
+  "title": "Course pack: pack.json",
+  "description": "Course metadata, exam format and grade levels. Questions, criteria and terms live in the files named under `files`, or inline under the same keys.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "exam", "levels"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$", "description": "Stable id. Saved sessions and history are keyed by it, so do not change it between versions." },
+    "version": { "type": "string", "description": "Content version, e.g. 1.2.0. Saved with each round." },
+    "title": { "type": "string" },
+    "subtitle": { "type": "string" },
+    "language": { "type": "string", "description": "BCP 47 code of the content, e.g. sv" },
+    "course": {
+      "type": "object",
+      "properties": { "code": { "type": "string" }, "name": { "type": "string" } }
+    },
+    "exam": {
+      "type": "object",
+      "required": ["minutesPerExaminee", "phases"],
+      "properties": {
+        "name": { "type": "string", "description": "Short name of the exam, e.g. MTN1" },
+        "minutesPerExaminee": { "type": "number", "exclusiveMinimum": 0 },
+        "phases": {
+          "type": "array", "minItems": 1,
+          "description": "Timed phases per question. Earlier phases roll over into the next; the last one runs into overtime.",
+          "items": {
+            "type": "object", "required": ["id", "label", "seconds"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "seconds": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "levels": {
+      "type": "array", "minItems": 1,
+      "description": "Grade levels, lowest first. The last one is the level the summary looks for signals of.",
+      "items": {
+        "type": "object", "required": ["id", "label"],
+        "properties": { "id": { "type": "string" }, "label": { "type": "string" } }
+      }
+    },
+    "generalFollowups": { "type": "array", "items": { "type": "string" }, "description": "Follow-ups that fit any question." },
+    "termsNote": { "type": "string", "description": "Shown above the term bank, e.g. where definitions come from." },
+    "files": {
+      "type": "object",
+      "properties": {
+        "criteria": { "type": "string" },
+        "questions": { "type": "string" },
+        "terms": { "type": "string" }
+      }
+    }
+  }
+}

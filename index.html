@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muntlig övningsexamen</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="row">
+      <div>
+        <h1 id="title">Muntlig övningsexamen</h1>
+        <p class="muted small" id="subtitle"></p>
+      </div>
+      <button id="changePack" hidden></button>
+    </div>
+  </header>
+
+  <section id="packs" class="panel" hidden></section>
+  <section id="setup" class="panel" hidden></section>
+  <section id="histPanel" class="panel" hidden></section>
+  <section id="bankPanel" class="panel" hidden></section>
+  <section id="run" hidden></section>
+  <section id="summary" class="panel" hidden></section>
+
+  <noscript><p>Verktyget behöver JavaScript.</p></noscript>
+  <p id="boot" class="muted">Laddar …</p>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

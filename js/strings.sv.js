@@ -1,0 +1,162 @@
+// All UI strings in one place. Course words (munta, MTN1, F-3 …) belong in the
+// pack, not here. To add a language, copy this file and change the import in app.js.
+// Values may be functions when the wording depends on a number.
+
+export default {
+  appName: "Muntlig övningsexamen",
+  loading: "Laddar …",
+
+  // Pack choice
+  packHeading: "Välj kurspaket",
+  packIntro: "Ett kurspaket innehåller frågor, kriterier och begrepp för en kurs. Paketen i listan följer med verktyget. Ett eget paket kan du öppna från en fil. Det stannar i den här webbläsaren och skickas ingenstans.",
+  packBundled: "Paket i verktyget",
+  packLocal: "Paket du har öppnat från fil",
+  packOpenFile: "Öppna paket från fil …",
+  packDropHint: "eller släpp pack.json och dess filer här",
+  packChange: "Byt paket",
+  packRemoveLocal: "Ta bort",
+  packErrorsHeading: "Paketet kunde inte laddas",
+  packWarningsHeading: (n) => `${n} ${n === 1 ? "anmärkning" : "anmärkningar"} om paketet`,
+  packMissingFiles: (names) => `Filerna saknas: ${names}. Välj pack.json tillsammans med de filer den pekar på.`,
+  packNoneBundled: "Inga paket följer med. Öppna ett från fil.",
+  packStats: (q, s, t) => `${q} frågor i ${s} set · ${t} begrepp`,
+
+  // Setup
+  setupWho: "1. Vem examineras, med vilket set?",
+  examinee: "Examinand (svarar)",
+  examiner: "Examinator (frågar, tar tid, bedömer)",
+  examineeShort: "Examinand",
+  examinerShort: "Examinator",
+  swapNames: "Byt plats på examinand och examinator",
+  ranTimes: (n) => `körd ${n}×`,
+  setupHow: "2. Så gör examinatorn",
+  steps: (p) => [
+    `<b>Läs frågan högt en gång.</b> Tryck sedan på <i>Starta</i>. Säg ingenting medan examinanden svarar: inga nickningar, ingen räddning.`,
+    `<b>${p.phase0}, ${p.phase0Time}.</b> Markera punkterna i <i>Lyssna efter</i> som du faktiskt hör. Listan är en meny, inte ett krav: ett bra svar behöver inte ta upp allt.`,
+    p.phase1 ? `<b>${p.phase1}, ${p.phase1Time}.</b> När klockan byter fas ställer du <i>en</i> följdfråga. Välj den som tar tag i det som saknades.` : null,
+    `<b>Innan nästa fråga:</b> välj trafikljus och markera kriterierna. Trafikljuset är det som avgör omdömet. Skriv en rad om vad som saknades, men säg inget högt än.`,
+    `<b>Begrepp:</b> bocka för de begrepp examinanden använder. Det är inget krav, men visar vilka ord som kan lyftas in. Klicka på ett begrepp för förklaring och scenario.`,
+    `Efter ${p.n} frågor öppnar ni <b>sammanfattningen</b> och går igenom den tillsammans. Byt sedan roller.`,
+  ].filter(Boolean),
+  legendJa: "sades och förklarades eller användes rätt",
+  legendDelvis: "nämndes men var tunt, oprecist eller saknade källa",
+  legendNej: "hördes inte, eller var fel",
+  legendUnrated: "Omarkerat räknas inte som fel. Det betyder bara att det inte bedömdes.",
+  // 210 → "3½ minut", 840 → "14 minuter", 60 → "en minut"
+  dur: (sec) => {
+    const m = sec / 60;
+    if (m === 1) return "en minut";
+    if (Number.isInteger(m)) return `${m} minuter`;
+    if (Number.isInteger(m * 2)) return `${Math.floor(m)}½ minut`;
+    return `${Math.floor(m)}:${String(sec % 60).padStart(2, "0")} minuter`;
+  },
+  timingNote: (perQ, total, margin) =>
+    `Ungefär ${perQ} per fråga, ${total} totalt${margin ? ` plus ${margin} marginal` : ""}. Att säga <i>pass</i> är tillåtet. Det visar var luckan finns och ger rött ljus, inte ett misslyckande.`,
+  startRound: "Börja övningen",
+  beepOnPhase: "Pip vid fasbyte",
+  resume: (set, q) => `Fortsätt pågående runda (${set}, fråga ${q})`,
+
+  // History
+  histHeading: "Avslutade rundor",
+  histIntro: "Varje runda sparas här när ni når sammanfattningen. Listan finns bara i den här webbläsaren. Exportera den som fil om du vill spara den eller flytta den.",
+  histOpen: "Visa sammanfattning",
+  copy: "Kopiera",
+  copyAll: "Kopiera alla som text",
+  histExport: "Exportera (JSON)",
+  histImport: "Importera …",
+  histImported: (n) => `${n} ${n === 1 ? "runda importerades" : "rundor importerades"}`,
+  histImportFailed: "Filen kunde inte läsas som historik.",
+  histClear: "Rensa listan",
+  histClearConfirm: "Klicka igen för att rensa",
+
+  // Term bank
+  bankHeading: "Begreppsbank: förklaring och scenario",
+  bankSearch: "Sök begrepp",
+  bankNone: "Inget begrepp matchar.",
+  bankWarn: "⚠ betyder att något ska kontrolleras mot källan.",
+  scenario: "Scenario",
+  ownExample: "eget exempel",
+  source: "Källa",
+
+  // Run
+  start: "Starta",
+  pause: "Pausa",
+  resumeClock: "Fortsätt",
+  timeUp: (label) => `${label}: tiden är ute`,
+  totalLeft: "Totalt kvar",
+  skipTo: (label) => `Till ${label.toLowerCase()}`,
+  restartPhase: (label) => `Starta om ${label.toLowerCase()}`,
+  qcount: (set, i, n, who) => `${set} · fråga ${i} av ${n} · ${who} svarar`,
+  followupsHeading: "Följdfrågor, välj en",
+  generalFollowupsHeading: "Allmänna följdfrågor",
+  listenHeading: "Lyssna efter, i den här frågan",
+  saidPass: "Examinanden sa <i>pass</i>",
+  criteriaHeading: (exam) => `Kriterier${exam ? ` (${exam})` : ""}`,
+  termsHeading: "Begrepp: bocka för de som användes",
+  termsIntro: "Inget krav. Visar vilka begrepp som kunde ha lyfts in. Klicka på namnet för förklaring och scenario.",
+  used: (term) => `Använde ${term}`,
+  lightHeading: "Trafikljus för frågan",
+  lightG: "Grönt: satt, med källa",
+  lightY: "Gult: på väg, tunt eller utan källa",
+  lightR: "Rött: pass eller fel",
+  noteLabel: "Vad saknades? (en rad)",
+  notePlaceholder: "T.ex. nämnde författaren men inget forskningsresultat",
+  prevQ: "← Föregående fråga",
+  nextQ: "Nästa fråga →",
+  toSummary: "Till sammanfattningen →",
+  toStart: "Till startsidan",
+  rating: "Bedömning",
+  ja: "Ja",
+  delvis: "Delvis",
+  nej: "Nej",
+  unrated: "Ej bedömd",
+  unverified: "Ej kontrollerad mot källan",
+
+  // Summary
+  summaryTitle: (who, set) => `Sammanfattning: ${who}, ${set}`,
+  backToRun: "← Tillbaka till frågorna",
+  backToStart: "← Till startsidan",
+  swapRoles: "Byt roller, nytt set",
+  verdictBelowG: (list) => `<b>Inte stabilt på godkänd nivå än.</b> Frågorna som inte satt: ${list}.`,
+  verdictG: "<b>Godkänd nivå i svaren.</b>",
+  verdictGtoVG: (list) => `För högre nivå behöver det här höras oftare: ${list}.`,
+  verdictVG: "<b>Signaler för högre nivå i de flesta svaren.</b> Kriterierna för den nivån hördes i minst hälften av frågorna.",
+  verdictUnlit: (n) => `${n} ${n === 1 ? "fråga saknar" : "frågor saknar"} trafikljus och räknas inte.`,
+  verdictNone: "Ingen fråga har trafikljus än, så det finns inget omdöme att visa.",
+  verdictCounts: (g, y, r) => `${g} grönt, ${y} gult och ${r} rött.`,
+  verdictDisclaimer: "Omdömet bygger på examinatorns trafikljus. Det är en grov indikation, inte ett betyg. Den riktiga examinatorn väger delarna och helheten tillsammans.",
+  studyHeading: "Läs på: det som inte satt, ordnat efter källa",
+  studyIntro: "Med här: punkter som fick Delvis eller Nej, och allt i frågor som fick rött eller pass. Omarkerade punkter i gröna och gula frågor räknas inte.",
+  studyNone: "Inget att läsa på utifrån markeringarna.",
+  points: (n) => `${n} ${n === 1 ? "punkt" : "punkter"}`,
+  question: (n) => `fråga ${n}`,
+  notHeard: "hördes inte",
+  termsToReview: "Begrepp att repetera: de som inte användes",
+  termsAllUsed: "Alla listade begrepp användes.",
+  metersHeading: "Hur ofta kriterierna hördes (Ja = 1, Delvis = ½)",
+  meterOf: (score, rated) => `${score} av ${rated}`,
+  meterNone: "ej bedömt",
+  tableQ: "Fråga",
+  tableLight: "Ljus",
+  tableCounts: "Ja / Delvis / Nej / ej bedömd",
+  lightName: { g: "Grönt", y: "Gult", r: "Rött", "": "Ej satt" },
+  passName: "Pass",
+  exportHeading: "Som text, att klistra in i en chatt",
+  exportIntro: "Texten sparas också på startsidan under Avslutade rundor.",
+  copySummary: "Kopiera sammanfattningen",
+  copied: "Kopierat",
+  copySelected: "Texten är markerad. Kopiera med Ctrl+C.",
+
+  // Text export (plain text, no HTML)
+  txHeader: (title, set, ex, exr) => `${title}, ${set}. Examinand: ${ex || "–"}, examinator: ${exr || "–"}`,
+  txPartial: "delvis",
+  txMissing: "saknades",
+  txNotHeard: "hördes inte (rött eller pass)",
+  txTerms: (used, n, unused) => `begrepp: ${used} av ${n} användes${unused ? `. Inte: ${unused}` : ""}`,
+  txCriteria: "kriterier",
+  txNote: "anteckning",
+  txStudy: "Läs på, per källa:",
+
+  // Errors
+  storageFull: "Webbläsarens lagring är full. Exportera och rensa historiken.",
+};

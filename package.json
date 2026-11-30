@@ -1,0 +1,13 @@
+{
+  "name": "oral-exam-practice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Practice tool for oral exams: timed rounds, examiner checklists and a study list, driven by course packs.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "validate": "node tools/validate-pack.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

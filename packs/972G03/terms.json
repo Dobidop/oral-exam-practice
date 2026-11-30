@@ -1,0 +1,795 @@
+{
+  "$schema": "../../schema/terms.schema.json",
+  "terms": [
+    {
+      "id": "formativ",
+      "term": "Formativ bedömning",
+      "category": "Formativ bedömning",
+      "definition": "Bedömning under och efter undervisningen som ger återkoppling till lärare och elev, så att undervisningen och lärandet kan justeras. Bedömning för lärande.",
+      "scenario": "Mitt i en lektion om tiotalsövergång ser läraren att hälften räknar på fingrarna. Hon byter till tiokamrater med pärlband innan klassen går vidare.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan · McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "summativ",
+      "term": "Summativ bedömning",
+      "category": "Formativ bedömning",
+      "definition": "Bedömning i slutet av en undervisningsenhet som dokumenterar vad eleven har lärt sig. Bedömning av lärande. Det är användningen och inte provet som avgör om den är summativ.",
+      "scenario": "Efter ett arbetsområde om växter gör åk 2 ett prov. Resultatet används som underlag för det skriftliga omdömet i NO.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan · McMillan s. 22, tabell 1.3",
+      "verified": true
+    },
+    {
+      "id": "bfl",
+      "term": "Bedömning för, av och som lärande",
+      "category": "Formativ bedömning",
+      "definition": "Av lärande = summativ. För lärande = formativ, med fokus på lärarens avsikt. Som lärande = eleven har insikt i bedömningen och är själv delaktig i den.",
+      "scenario": "Eleverna i åk 3 bedömer sin egen text mot en bildmatris och väljer själva vad de ska förbättra. Det är bedömning som lärande.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 3, 02:44 · McMillan s. 22",
+      "verified": true
+    },
+    {
+      "id": "embedded",
+      "term": "Embedded formative assessment",
+      "category": "Formativ bedömning",
+      "definition": "Inbäddad formativ bedömning: löpande värdering med återkoppling mitt under undervisningen. Bedömningen är en del av undervisningen, inte ett separat moment efteråt.",
+      "scenario": "Läraren låter alla visa svaret på minitavlor och ändrar genast sin genomgång när många svarar fel.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "sbfa",
+      "term": "Summative-based formative assessment",
+      "category": "Formativ bedömning",
+      "definition": "Resultat från summativa bedömningar används för att ge återkoppling och planera undervisningen. Visar att användningen, inte provet, gör en bedömning formativ.",
+      "scenario": "Det nationella provet i åk 3 visar att klassen har svårt med problemlösning. Läraren planerar om vårens matematik utifrån det.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan · Föreläsning Framåtsyftande bedömning",
+      "verified": true
+    },
+    {
+      "id": "informell",
+      "term": "Informell bedömning",
+      "category": "Formativ bedömning",
+      "definition": "Löpande och ofta spontan bedömning mitt i undervisningen: observationer, muntliga frågor, att läsa av elevernas reaktioner. Dokumenteras sällan.",
+      "scenario": "Under samlingen märker läraren att Ali inte kan räkna baklänges från 10 och noterar det i huvudet.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ definitionen",
+      "verified": false
+    },
+    {
+      "id": "formell",
+      "term": "Formell bedömning",
+      "category": "Formativ bedömning",
+      "definition": "Planerad och strukturerad bedömning som eleverna vet om och där resultatet dokumenteras, t.ex. prov, inlämningsuppgift eller nationellt prov.",
+      "scenario": "En diagnos i läsförståelse som alla elever gör samma vecka och som läraren sparar.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ definitionen",
+      "verified": false
+    },
+    {
+      "id": "tvaben",
+      "term": "Formativ bedömnings två ben",
+      "category": "Formativ bedömning",
+      "definition": "Bedömningen används dels för att utveckla och stödja elevens lärande (t.ex. återkoppling), dels för att förändra och anpassa undervisningen.",
+      "scenario": "Läraren ger Elsa en tips-ruta om stor bokstav (ben 1) och planerar en genomgång för hela klassen om punkt (ben 2).",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 3, 05:47 · del 4, 22:08",
+      "verified": true
+    },
+    {
+      "id": "nyckelproc",
+      "term": "Tre nyckelprocesser",
+      "category": "Formativ bedömning",
+      "definition": "Var befinner sig eleven, vart ska eleven (lärandemålet) och hur ska eleven nå dit? Flickan med ryggsäcken.",
+      "scenario": "Inför ett skrivarbete: Vad kan du redan om sagor? Målet är en saga med början, mitt och slut. Vi gör en sagotrappa som stöd.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 3, 03:54 · Föreläsning Framåtsyftande bedömning 19:46",
+      "verified": true
+    },
+    {
+      "id": "nyckelstrat",
+      "term": "Fem nyckelstrategier",
+      "category": "Formativ bedömning",
+      "definition": "1 klargöra mål och kriterier, 2 lyfta fram belägg för lärande, 3 återkoppling som för framåt, 4 elever som resurser för varandra, 5 elever som ägare av sitt lärande.",
+      "scenario": "Läraren visar två exempeltexter (1), alla svarar på minitavlor (2), ger ett nästa steg (3), låter par ge respons (4) och eleven väljer sitt mål (5).",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Framåtsyftande bedömning 20:39–22:31 · Granekull",
+      "verified": true
+    },
+    {
+      "id": "aterkoppling",
+      "term": "Återkoppling (feedback)",
+      "category": "Formativ bedömning",
+      "definition": "Information om hur korrekt ett svar eller en handling är. Verkningsfull återkoppling svarar på tre frågor: vart är jag på väg, var är jag nu och vad är nästa steg?",
+      "scenario": "Inte bara »Bra!«, utan »Du har med alla tre delarna i sagan. Nästa steg är att berätta hur prinsessan kände sig.«",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan · ⚠ Hattie & Timperley · Palmér (2023) s. 5",
+      "verified": false
+    },
+    {
+      "id": "formcykel",
+      "term": "Den formativa bedömningscykeln",
+      "category": "Formativ bedömning",
+      "definition": "Grönlunds modell: lärandemål, belägg för lärande, tolkning, återkoppling och justering av undervisning och lärande, som en återkommande cykel.",
+      "scenario": "Mål: läsa av klockan hel och halv. Belägg: utgångsbiljett. Tolkning: halv är svårt. Justering: ny övning i par nästa dag.",
+      "scenarioIsOwn": true,
+      "source": "Grönlund (2023) figur 1, s. 2",
+      "verified": true
+    },
+    {
+      "id": "laranderal",
+      "term": "Lärandemål (learning target)",
+      "category": "Formativ bedömning",
+      "definition": "Vad eleverna ska veta och kunna göra, och vilka kriterier som används för att bedöma det. Gäller en lektion eller ett moment, inte hela kursplanen.",
+      "scenario": "»I dag ska du kunna förklara varför vi har årstider. Du visar det genom att rita och berätta för en kompis.«",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "sjalvbed",
+      "term": "Självbedömning",
+      "category": "Formativ bedömning",
+      "definition": "Elevens egen värdering av sitt arbete och kunnande. Används formativt och förutsätter att eleven förstår kriterierna.",
+      "scenario": "Eleverna sätter en grön, gul eller röd prick vid varje mål i sin skrivbok och berättar för läraren varför.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan · ⚠ förutsättningen",
+      "verified": false
+    },
+    {
+      "id": "kamratbed",
+      "term": "Kamratbedömning",
+      "category": "Formativ bedömning",
+      "definition": "Elever bedömer varandras arbeten mot kända kriterier och ger återkoppling. Främst formativt syfte. Kräver träning och ett tryggt klimat.",
+      "scenario": "Two stars and a wish i åk 2: två saker som är bra och en önskan, efter en gemensam övning med lärarens text först.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ · Sem. 5–6 · Palmér (2023) s. 3",
+      "verified": false
+    },
+    {
+      "id": "preassess",
+      "term": "Förbedömning (preassessment)",
+      "category": "Formativ bedömning",
+      "definition": "Information om eleverna innan undervisningen börjar, t.ex. ett förtest på det innehåll som ska undervisas.",
+      "scenario": "Innan arbetet om pengar får eleverna sortera mynt och sedlar så att läraren ser vad de redan kan.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "progression",
+      "term": "Lärandeprogression",
+      "category": "Formativ bedömning",
+      "definition": "En sekvens av steg i lärandet mot allt mer avancerad förståelse. Läraren ser var eleven är och vad nästa steg är.",
+      "scenario": "Från att räkna alla föremål, till att räkna vidare från det största talet, till att använda tiokamrater.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "observation",
+      "term": "Lärarobservation",
+      "category": "Formativ bedömning",
+      "definition": "Läraren samlar bedömningsinformation genom att iaktta eleverna, ibland nedskrivet som korta anekdotiska anteckningar.",
+      "scenario": "Under rastlek i matematik antecknar läraren på post-it vem som kan dela upp tal upp till 10.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan (teacher/anecdotal observation)",
+      "verified": true
+    },
+    {
+      "id": "validitet",
+      "term": "Validitet",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Hur rimliga och legitima de slutsatser är som dras från resultatet. Mäter vi det vi tror att vi mäter? Det är tolkningen som är valid, inte provet.",
+      "scenario": "Ett läsförståelseprov med långa skrivsvar mäter också skrivförmågan. Slutsatsen om läsningen blir osäker.",
+      "scenarioIsOwn": true,
+      "source": "McMillan s. 80 · Föreläsning Saklig och rättvis bedömning, bild 18–19",
+      "verified": true
+    },
+    {
+      "id": "innehval",
+      "term": "Innehållsvaliditet",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Hur representativa uppgifterna är för hela kunskapsområdet som ska prövas. Ett provutkast hjälper.",
+      "scenario": "Ett prov om årstiderna som bara frågar om vintern ger ingen bild av vad eleven kan om alla fyra.",
+      "scenarioIsOwn": true,
+      "source": "McMillan s. 82 · Föreläsning Saklig och rättvis bedömning, bild 25–27",
+      "verified": true
+    },
+    {
+      "id": "undervval",
+      "term": "Undervisningsvaliditet",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Hur väl det som har undervisats stämmer med det som bedöms.",
+      "scenario": "Läraren testar textning med skrivstil fast klassen bara har övat på tryckbokstäver.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "konsekval",
+      "term": "Konsekvensvaliditet",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Vilka konsekvenser bedömningen och resultaten får, både avsedda och oavsedda.",
+      "scenario": "Inför nationella proven ägnar klassen veckor åt provlika uppgifter och hoppar över drama och lek. Undervisningen smalnar av.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan · ⚠ exemplet",
+      "verified": false
+    },
+    {
+      "id": "reliabilitet",
+      "term": "Reliabilitet",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Hur konsekventa, stabila och pålitliga resultaten är. Skulle eleven få samma resultat vid ett annat tillfälle eller med en annan bedömare?",
+      "scenario": "En elev som var sjuk kvällen innan gör sämre ifrån sig. Ett enda provtillfälle ger då en otypisk bild.",
+      "scenarioIsOwn": true,
+      "source": "McMillan s. 88 · Föreläsning Saklig och rättvis bedömning, bild 31–33",
+      "verified": true
+    },
+    {
+      "id": "inrefel",
+      "term": "Inre fel (internal error)",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Felkällor hos eleven: hälsa, humör, motivation, provångest, trötthet. Sänker reliabiliteten.",
+      "scenario": "Sara har bråkat med en kompis på rasten och kan inte koncentrera sig på diktamen.",
+      "scenarioIsOwn": true,
+      "source": "McMillan s. 88 · Föreläsning Saklig och rättvis bedömning, bild 34",
+      "verified": true
+    },
+    {
+      "id": "yttrefel",
+      "term": "Yttre fel (external error)",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Felkällor i situationen eller provet: otydliga instruktioner, störningar, otur, tvetydiga uppgifter, fel vid rättning. Sänker reliabiliteten.",
+      "scenario": "Brandlarmet går mitt i provet, och en uppgift kan läsas på två sätt.",
+      "scenarioIsOwn": true,
+      "source": "McMillan s. 88 · Föreläsning Saklig och rättvis bedömning, bild 34",
+      "verified": true
+    },
+    {
+      "id": "interbed",
+      "term": "Interbedömarreliabilitet",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Hur väl olika bedömare kommer fram till samma bedömning av samma arbete. Höjs med tydliga kriterier, bedömningsexempel och sambedömning.",
+      "scenario": "Två lärare i åk 3 bedömer samma tio berättelser var för sig och jämför sedan.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ definitionen",
+      "verified": false
+    },
+    {
+      "id": "samstammighet",
+      "term": "Samstämmighet (alignment)",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Att mål, undervisning och bedömning hänger ihop.",
+      "scenario": "Målet är att resonera om hållbarhet, undervisningen är diskussioner, men provet är ett ifyllnadsprov med fakta. Samstämmigheten brister.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Saklig och rättvis bedömning, bild 29 · McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "provutkast",
+      "term": "Provutkast (test blueprint)",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "En tabell över vilka mål provet prövar och med vilka typer av uppgifter. Stödjer innehållsvaliditeten.",
+      "scenario": "Läraren gör en matris: tre uppgifter på addition, tre på subtraktion och två på problemlösning, både slutna och öppna.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "provanalys",
+      "term": "Provsvarsanalys (item analysis)",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Granskning av mönstret i elevernas svar på en uppgift: svårighet, om den skiljer de som kan från de som inte kan och om distraktorerna fungerar.",
+      "scenario": "Alla elever valde samma fel alternativ på uppgift 4. Uppgiften var otydlig, eller så finns en gemensam missuppfattning.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "allsidig",
+      "term": "Allsidig bedömning",
+      "category": "Kvalitet: validitet och reliabilitet",
+      "definition": "Kunnandet bedöms med varierade metoder och i olika situationer, så att alla delar prövas och alla elever får visa vad de kan.",
+      "scenario": "En elev som skriver långsamt får också visa sin förståelse muntligt och med bilder.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ · Lgr22 kap. 2.7 ⚠",
+      "verified": false
+    },
+    {
+      "id": "saklig",
+      "term": "Saklig bedömning",
+      "category": "Saklighet och rättvisa",
+      "definition": "Grundad på relevant underlag om elevens kunskaper och inget annat. Kopplar till validitet.",
+      "scenario": "Läraren bedömer berättelsens innehåll och struktur, inte handstilen eller att eleven var stökig under lektionen.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Saklig och rättvis bedömning · McMillan s. 71–105",
+      "verified": true
+    },
+    {
+      "id": "likvardig",
+      "term": "Likvärdig bedömning",
+      "category": "Saklighet och rättvisa",
+      "definition": "Bedömning på samma grunder oavsett lärare, skola och elev. Fri från bias. Likvärdighet betyder inte likformighet.",
+      "scenario": "Två parallellklasser bedöms mot samma kriterier och med samma bedömningsstöd.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan (fair) · Föreläsning Saklig och rättvis bedömning",
+      "verified": true
+    },
+    {
+      "id": "rattvis",
+      "term": "Rättvis bedömning",
+      "category": "Saklighet och rättvisa",
+      "definition": "Både distributiv rättvisa (utfallet) och procedural rättvisa (tillvägagångssättet).",
+      "scenario": "Omdömet stämmer med vad eleven kan (utfall), och eleven visste i förväg hur det skulle bedömas (procedur).",
+      "scenarioIsOwn": true,
+      "source": "Atjonen (2018) s. 79",
+      "verified": true
+    },
+    {
+      "id": "distributiv",
+      "term": "Distributiv rättvisa",
+      "category": "Saklighet och rättvisa",
+      "definition": "Att själva utfallet, bedömningsbeslutet, upplevs som riktigt.",
+      "scenario": "Två elever som visar samma kunnande får samma omdöme.",
+      "scenarioIsOwn": true,
+      "source": "Atjonen (2018) s. 79",
+      "verified": true
+    },
+    {
+      "id": "procedural",
+      "term": "Procedural rättvisa",
+      "category": "Saklighet och rättvisa",
+      "definition": "Att tillvägagångssättet är rättvist och samma för alla. Elever lägger särskild vikt vid proceduren, även när resultatet är dåligt.",
+      "scenario": "Alla får samma tid, samma instruktioner och veta kriterierna i förväg. Läraren förklarar hur bedömningen gick till.",
+      "scenarioIsOwn": true,
+      "source": "Atjonen (2018) s. 79",
+      "verified": true
+    },
+    {
+      "id": "equality",
+      "term": "Equality (jämlikhet)",
+      "category": "Saklighet och rättvisa",
+      "definition": "Samma mönster, samma behandling för alla.",
+      "scenario": "Alla elever får 20 minuter och samma papper på provet.",
+      "scenarioIsOwn": true,
+      "source": "Atjonen (2018) s. 79",
+      "verified": true
+    },
+    {
+      "id": "equity",
+      "term": "Equity (likvärdighet efter behov)",
+      "category": "Saklighet och rättvisa",
+      "definition": "Flexibilitet efter behov, så att alla får samma möjlighet att visa sitt kunnande.",
+      "scenario": "Elev med dyslexi får frågorna upplästa. Kravnivån ändras inte, bara vägen att visa kunskapen.",
+      "scenarioIsOwn": true,
+      "source": "Atjonen (2018) s. 79",
+      "verified": true
+    },
+    {
+      "id": "jbf",
+      "term": "Jämlikhet, behov och förtjänst",
+      "category": "Saklighet och rättvisa",
+      "definition": "Alm och Colneruds tre fördelningsprinciper. Jämlikhetsprincipen hör till proceduren och förtjänstprincipen till utfallet.",
+      "scenario": "En elev får högre omdöme för att hen »kämpat så mycket« (behov) trots att kunnandet är detsamma som en kamrats (förtjänst).",
+      "scenarioIsOwn": true,
+      "source": "Alm & Colnerud (2015) s. 135, 147",
+      "verified": true
+    },
+    {
+      "id": "accommodation",
+      "term": "Anpassad bedömning (accommodation)",
+      "category": "Saklighet och rättvisa",
+      "definition": "En anpassad provsituation för elever med särskilda behov, t.ex. längre tid, uppläsning eller annan miljö, utan att målet ändras.",
+      "scenario": "Eleven gör provet i ett mindre rum med hörselkåpor och får 15 minuter extra.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "bias",
+      "term": "Bias",
+      "category": "Saklighet och rättvisa",
+      "definition": "Systematisk snedvridning där något annat än kunnandet påverkar resultatet, t.ex. kön, språk, kulturell bakgrund, uppförande eller handstil.",
+      "scenario": "En textuppgift om skidsemester i fjällen gynnar elever som varit där och missgynnar nyanlända.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan · Norberg (2010) s. 105–119",
+      "verified": true
+    },
+    {
+      "id": "halo",
+      "term": "Haloeffekten",
+      "category": "Saklighet och rättvisa",
+      "definition": "Ett allmänt intryck av eleven påverkar bedömningen av senare uppgifter. Kan slå åt båda hållen.",
+      "scenario": "Läraren vet att storasystern var duktig och läser lillebrors text mer välvilligt.",
+      "scenarioIsOwn": true,
+      "source": "McMillan s. 296 · Föreläsning Saklig och rättvis bedömning, bild 9–11",
+      "verified": true
+    },
+    {
+      "id": "generositet",
+      "term": "Generositets-, hårdhets- och centraltendensfel",
+      "category": "Saklighet och rättvisa",
+      "definition": "Bedömaren lägger alla för högt (generositet), för lågt (hårdhet) eller i mitten av skalan (centraltendens).",
+      "scenario": "En ny lärare vågar inte ge någon den lägsta nivån och lägger alla i mitten.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "relevans",
+      "term": "Relevans",
+      "category": "Saklighet och rättvisa",
+      "definition": "Att bedömningen gäller kursplanens kunskaper och inte flit, uppförande eller närvaro.",
+      "scenario": "Eleven lämnade in sent. Det påverkar inte bedömningen av vad hen kan om vattnets kretslopp.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ definitionen",
+      "verified": false
+    },
+    {
+      "id": "transparens",
+      "term": "Transparent bedömning",
+      "category": "Saklighet och rättvisa",
+      "definition": "Eleverna vet i förväg vad som bedöms, hur och mot vilka kriterier. Förutsättning för själv- och kamratbedömning, och en rättssäkerhetsfråga.",
+      "scenario": "Läraren visar en bra och en mindre bra faktatext och klassen pratar om skillnaden innan de skriver.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ definitionen",
+      "verified": false
+    },
+    {
+      "id": "bedexempel",
+      "term": "Bedömningsexempel (anchors/exemplars)",
+      "category": "Saklighet och rättvisa",
+      "definition": "Exempel på elevsvar som visar hur en viss nivå ser ut. Stödjer interbedömarreliabiliteten och gör kriterierna begripliga.",
+      "scenario": "Tre anonyma berättelser från förra året sitter på väggen: en enkel, en utvecklad och en mycket utvecklad.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "tillampning",
+      "term": "Tillämpningsprov (performance assessment)",
+      "category": "Bedömningsmetoder",
+      "definition": "Eleven utför en aktivitet eller skapar en produkt som bedöms med kriterier. Avgränsad (restricted) eller utvidgad (extended). Passar färdigheter och produkter. Tidskrävande och svårare att bedöma tillförlitligt.",
+      "scenario": "Eleverna i åk 2 mäter klassrummets dörrar och fönster med olika måttenheter och redovisar för en grupp.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan · s. 76 · s. 266–325",
+      "verified": true
+    },
+    {
+      "id": "autentisk",
+      "term": "Autentisk bedömning",
+      "category": "Bedömningsmetoder",
+      "definition": "Uppgifter som speglar uppgifter i verkliga sammanhang.",
+      "scenario": "Att handla i en låtsasaffär i klassrummet och räkna ut växeln.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "alternativ",
+      "term": "Alternativ bedömningsform",
+      "category": "Bedömningsmetoder",
+      "definition": "En form som inte är den vanliga i ämnet. Ämnet avgör vad som är konventionellt och vad som är alternativt.",
+      "scenario": "Föreläsningens exempel: elever bakar sockerkaka i par och visar att de kan läsa instruktioner i flera led och förstår volymmätning.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 3, 19:25",
+      "verified": true
+    },
+    {
+      "id": "portfolio",
+      "term": "Portfolio",
+      "category": "Bedömningsmetoder",
+      "definition": "Systematisk samling elevarbeten över tid. Growth portfolio visar utveckling, documentation portfolio prestation mot mål. Kan vara digital. Risk: svag som enda underlag, läraren kan bländas av ytan.",
+      "scenario": "En digital pärm med en inspelad högläsning varje månad, så att eleven och vårdnadshavarna hör utvecklingen i utvecklingssamtalet.",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan · Föreläsning Bedömning del 4, 07:19–11:50",
+      "verified": true
+    },
+    {
+      "id": "utgang",
+      "term": "Utgångsbiljett",
+      "category": "Bedömningsmetoder",
+      "definition": "En kort fråga i slutet av lektionen som varje elev besvarar för sig. Svaren används för att planera nästa lektion, och det är det som gör den formativ.",
+      "scenario": "»Rita en klocka som visar halv tre.« Läraren sorterar lapparna i tre högar och delar in grupperna efter dem nästa dag.",
+      "scenarioIsOwn": true,
+      "source": "⚠ McMillan s. 107–167 · Grönlund (2023)",
+      "verified": false
+    },
+    {
+      "id": "matris",
+      "term": "Bedömningsmatris",
+      "category": "Bedömningsmetoder",
+      "definition": "En bedömningsguide med kriterier på ena axeln och kvalitetsnivåer på den andra. Kan vara analytisk eller holistisk. Risk: yngre elever kan ha svårt med språket.",
+      "scenario": "En matris för berättelse i åk 3 med bilder: början, mitt, slut och beskrivande ord, i tre nivåer.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan · Sem. 4 · Granekull (2016) s. 93–127",
+      "verified": true
+    },
+    {
+      "id": "analytisk",
+      "term": "Analytisk och holistisk bedömning",
+      "category": "Bedömningsmetoder",
+      "definition": "Analytisk: varje kriterium för sig, mer tid men bättre återkoppling. Holistisk: en samlad bedömning, snabbare och oftast summativ.",
+      "scenario": "Läraren bedömer innehåll, struktur och stavning var för sig för att ge återkoppling (analytisk), men gör en helhetsbedömning för omdömet (holistisk).",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan · Sem. 4",
+      "verified": true
+    },
+    {
+      "id": "slutna",
+      "term": "Slutna uppgifter (selected response)",
+      "category": "Bedömningsmetoder",
+      "definition": "Eleven väljer svar bland givna alternativ: flerval, tvåval och matchning. Snabba och objektiva att rätta men svåra för högre kunskapsformer. Gissning och provsmarthet hotar validiteten.",
+      "scenario": "Kryssa i rätt bild: vilket djur är ett däggdjur?",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "oppna",
+      "term": "Öppna uppgifter (constructed response)",
+      "category": "Bedömningsmetoder",
+      "definition": "Eleven formulerar sitt eget svar: ifyllnad, kortsvar, essä och tillämpning. Prövar resonemang, men tar tid att rätta och reliabiliteten kan bli lägre.",
+      "scenario": "»Förklara med egna ord varför isen smälter när du tar in den.«",
+      "scenarioIsOwn": true,
+      "source": "McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "kriterierfb",
+      "term": "Kriterier för bedömning",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Lgr22:s beskrivningar av vilken kunskapsnivå som motsvarar målen. Ersatte kunskapskraven 2022. I F-3 jämförs underlaget för skriftliga omdömen med dem.",
+      "scenario": "Läraren läser kriterierna för godtagbara kunskaper i svenska åk 3 innan hon skriver omdömet i åk 2.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 1, 30:53 · Föreläsning IUP del 1, 12:37",
+      "verified": true
+    },
+    {
+      "id": "kriterierel",
+      "term": "Kriterierelaterad bedömning",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Prestationen jämförs med fastställda kriterier, inte med andra elever. Det svenska systemet är mål- och kriterierelaterat sedan 1994.",
+      "scenario": "»Du kan läsa enkla texter med flyt« och inte »Du läser bäst i klassen«.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan · McMillan, ordlistan",
+      "verified": true
+    },
+    {
+      "id": "normrel",
+      "term": "Normrelaterad bedömning",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Resultatet jämförs med hur andra har presterat och visar relativ placering. Den relativa betygsskalan fram till 1994.",
+      "scenario": "Bara två i klassen får det högsta betyget, hur duktiga de än är.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan · Föreläsning Bedömning del 1, 12:50",
+      "verified": true
+    },
+    {
+      "id": "individrel",
+      "term": "Individrelaterad bedömning",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Bedömning i relation till elevens egna tidigare prestationer, med fokus på utveckling. Används i samtal, men skriftliga omdömen ska i första hand vara kriterierelaterade.",
+      "scenario": "»Jämför din text i dag med den du skrev i augusti. Nu har du punkt efter varje mening.«",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 3, 23:32 · Föreläsning IUP del 1, 16:02",
+      "verified": true
+    },
+    {
+      "id": "iup",
+      "term": "Skriftlig IUP",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Individuell utvecklingsplan med två delar: skriftliga omdömen (summativ) och framåtsyftande planering (formativ). Skrivs ofta i samband med utvecklingssamtalet.",
+      "scenario": "Inför höstens samtal skriver läraren omdömen i alla ämnen och ett förslag på två mål som eleven och vårdnadshavarna får tycka till om.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 2, 02:16–03:56 (Hirsh) · ⚠ hur ofta",
+      "verified": false
+    },
+    {
+      "id": "skrom",
+      "term": "Skriftliga omdömen",
+      "category": "Styrdokument och dokumentation",
+      "definition": "IUP:ns summativa del: ett omdöme i varje ämne eleven fått undervisning i, jämfört med kursplanens kriterier. Senast vt åk 3 används alla kriterier. Skolverkets blankett är frivillig.",
+      "scenario": "I matematik åk 1: »Lisa kan räkna med tal upp till 20 och förklara hur hon tänker med konkret material.«",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 2, 03:14, 04:00, 15:08, 15:32",
+      "verified": true
+    },
+    {
+      "id": "framat",
+      "term": "Framåtsyftande planering",
+      "category": "Styrdokument och dokumentation",
+      "definition": "IUP:ns formativa del: elev, vårdnadshavare och lärare kommer överens om vad eleven ska utveckla och hur. Utgår från styrkor och intressen. Skolan ansvarar, i samråd med hemmet.",
+      "scenario": "»Mål: läsa längre texter. Skolan: lässtund med en vuxen tre gånger i veckan. Hemma: läsa högt tio minuter om dinosaurier.«",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 2, 03:33, 24:32, 25:20",
+      "verified": true
+    },
+    {
+      "id": "utvsamtal",
+      "term": "Utvecklingssamtal",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Trepartssamtal mellan elev, vårdnadshavare och lärare om kunskapsutveckling och social utveckling. Minst en gång per termin. Alla ska komma till tals, läraren har det professionella ansvaret.",
+      "scenario": "Eleven börjar samtalet genom att visa sin portfolio, och läraren ser till att vårdnadshavarna får ställa frågor.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 2, 00:01–01:54",
+      "verified": true
+    },
+    {
+      "id": "hirsh",
+      "term": "Hirsh: språkdilemmat i IUP",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Språket i dokumentationen ska kunna förstås av elev och vårdnadshavare, men samtidigt vara kopplat till kursplanen.",
+      "scenario": "»Kan använda strategier för att förstå texter« blir obegripligt för en sjuåring. Läraren skriver i stället »Du kan berätta vad som hänt i en bok du läst«.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 2, 27:18 (Hirsh)",
+      "verified": true
+    },
+    {
+      "id": "ordanp",
+      "term": "Ordinarie anpassningar",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Justeringar i undervisningen för alla elever utifrån lärarens bedömningar. Behöver inte dokumenteras.",
+      "scenario": "Läraren lägger till bildstöd på tavlan för hela klassen.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 1, 12:19",
+      "verified": true
+    },
+    {
+      "id": "extraanp",
+      "term": "Extra anpassningar",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Stöd för en enskild elev som riskerar att inte nå godtagbara kunskaper, inom ordinarie undervisning. Kräver inget formellt beslut. Dokumenteras i utvecklingsplanen.",
+      "scenario": "Omar får ett timstöd och en checklista på bänken, och det skrivs in i hans IUP.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 1, 12:52",
+      "verified": true
+    },
+    {
+      "id": "sarskilt",
+      "term": "Särskilt stöd",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Mer omfattande stöd när extra anpassningar inte räcker. Anmäls, behovet utreds och ett beslut fattas.",
+      "scenario": "Trots extra anpassningar under en termin läser eleven inte. Läraren anmäler, och specialpedagogen utreder.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 1, 14:11 · ⚠ till rektor",
+      "verified": false
+    },
+    {
+      "id": "atgard",
+      "term": "Åtgärdsprogram",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Dokumentet där beslutat särskilt stöd beskrivs. Ordinarie: ingen dokumentation. Extra: utvecklingsplanen. Särskilt stöd: åtgärdsprogram.",
+      "scenario": "Programmet anger att eleven får läsundervisning i liten grupp 3 × 20 minuter i veckan, med uppföljning i maj.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning IUP del 1, 14:45",
+      "verified": true
+    },
+    {
+      "id": "kartlaggning",
+      "term": "Kartläggning i förskoleklass",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Obligatoriska kartläggningsmaterial (Hitta språket, Hitta matematiken) som en del av garantin för tidiga stödinsatser.",
+      "scenario": "I oktober gör läraren Hitta språket med varje barn och ser att två barn behöver mer stöd med rim och ljud.",
+      "scenarioIsOwn": true,
+      "source": "Skolverket (2023) · Ackesjö (2021) s. 83",
+      "verified": true
+    },
+    {
+      "id": "garantin",
+      "term": "Garantin för tidiga stödinsatser",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Skollagens krav på att elever som riskerar att inte nå kunskaperna i läsa, skriva och räkna tidigt får stöd, med kartläggning i fsk och bedömningsstöd i åk 1–3.",
+      "scenario": "Kartläggningen visar svårigheter. Läraren planerar insatser tillsammans med specialpedagog, och de följs upp i åk 1.",
+      "scenarioIsOwn": true,
+      "source": "Skolverket (2023) · Ackesjö (2021) s. 83",
+      "verified": true
+    },
+    {
+      "id": "skolarisering",
+      "term": "Ackesjös kritik: skolarisering",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Förskoleklassen skolariseras, en testkultur växer och det är oklart vad som mäts. Yngre barn lär genom lek, och generiska förmågor som självreglering och lärandeidentitet är grunden.",
+      "scenario": "Sexåringar sitter vid bänkar och gör test i stället för att leka sig fram till taluppfattning.",
+      "scenarioIsOwn": true,
+      "source": "Ackesjö (2021) s. 83–90",
+      "verified": true
+    },
+    {
+      "id": "np3",
+      "term": "Nationella prov och bedömningsstöd i åk 1–3",
+      "category": "Styrdokument och dokumentation",
+      "definition": "Nationella prov i svenska/sva och matematik i åk 3, och bedömningsstöd i lägre årskurser. Stödjer likvärdig bedömning. Ger inga betyg, så de är inte high-stakes för eleven.",
+      "scenario": "Resultatet på provet blir ett av flera underlag till vårens skriftliga omdöme, inte det enda.",
+      "scenarioIsOwn": true,
+      "source": "Begreppslistan ⚠ svensk kontext · Föreläsning IUP del 2",
+      "verified": false
+    },
+    {
+      "id": "fyraF",
+      "term": "De fyra F:en",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Läroplanens kunskapsformer: fakta, förståelse, färdighet och förtrogenhet. Jämbördiga, inte hierarkiska.",
+      "scenario": "Veta vad en cykel är (fakta), förstå hur man cyklar (förståelse), kunna cykla (färdighet), känna att cykeln accelererar över ett krön (förtrogenhet).",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 2, 06:40",
+      "verified": true
+    },
+    {
+      "id": "kunskapsniva",
+      "term": "Kunskapsnivåer",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Grad av kunnande, till skillnad från kunskapsformer (typer). Synliggörs med matriser, medan formerna synliggörs med taxonomier.",
+      "scenario": "Kan lösa enkla problem med stöd, med visst stöd eller självständigt.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 2, 10:12",
+      "verified": true
+    },
+    {
+      "id": "taxonomi",
+      "term": "Taxonomi (Bloom)",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Indelning av kognitiva nivåer: minnas, förstå, tillämpa, analysera, värdera och skapa, kombinerat med en kunskapsdimension (fakta, begrepp, procedurer, metakognition).",
+      "scenario": "Läraren ser att provet bara har minnas-frågor och lägger till en uppgift där eleven ska förklara och en där hen ska skapa.",
+      "scenarioIsOwn": true,
+      "source": "Jansson (2011) · ⚠ nivåerna",
+      "verified": false
+    },
+    {
+      "id": "relativ",
+      "term": "Den relativa betygsskalan",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Normrelaterat system fram till 1994, med normalfördelning. Ofta tillämpad på klassnivå, vilket var ett av problemen.",
+      "scenario": "I en stark klass fick en elev en 3:a för kunskaper som hade gett en 4:a i parallellklassen.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 1, 12:50, 21:34",
+      "verified": true
+    },
+    {
+      "id": "kunskapskrav",
+      "term": "Kunskapskrav (2011–2022)",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Krav för E, C och A. Allt på en nivå måste vara uppfyllt, så en svag del kunde fälla betyget.",
+      "scenario": "En elev som var stark i allt utom muntlig framställning fick E i stället för C.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 1, 28:15",
+      "verified": true
+    },
+    {
+      "id": "kompensatorisk",
+      "term": "Kompensatorisk betygssättning",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Sedan 2022: mindre brister kan vägas upp av andra kunskaper. Läraren sätter det betyg som bäst motsvarar elevens kunskaper. Vissa kunskaper kan inte kompenseras, och E-nivån finns kvar.",
+      "scenario": "Eleven i åk 6 är svag i ett delområde men mycket stark i resten. Läraren kan ändå sätta C.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Bedömning del 1, 30:45 · Betyg 4–6, 16:15",
+      "verified": true
+    },
+    {
+      "id": "framatbed",
+      "term": "Framåtsyftande bedömning",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Föreläsningens samlingsbegrepp för formativ bedömning och RTI: bedömningar som används för att planera fortsatt lärande.",
+      "scenario": "Både lärarens utgångsbiljetter och skolans lässcreening används för att bestämma nästa steg.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Framåtsyftande bedömning 01:18, 36:29",
+      "verified": true
+    },
+    {
+      "id": "rti",
+      "term": "Response to intervention (RTI)",
+      "category": "Kunskap och betygshistoria",
+      "definition": "Systematisk organisering av undervisning och bedömning med återkommande standardiserade test, evidensbaserade metoder och grupper efter behov. Läraren har hela ansvaret, eleven är inte delaktig.",
+      "scenario": "Var sjätte vecka testas läsflytet. Elever under gränsen får intensivläsning i liten grupp och testas igen.",
+      "scenarioIsOwn": true,
+      "source": "Föreläsning Framåtsyftande bedömning 32:05, 37:25",
+      "verified": true
+    }
+  ]
+}
