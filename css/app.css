@@ -157,3 +157,12 @@ header .row{justify-content:space-between;align-items:flex-start}
 .study li .dot.unheard{background:transparent;border:2px solid var(--red);box-sizing:border-box}
 .legend .dot.unrated{background:transparent;border:2px dashed var(--muted);box-sizing:border-box}
 .hist summary .pill{margin-left:2px}
+
+/* Recording */
+.consent{border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 14px;display:grid;gap:8px}
+.recind{font-weight:600;color:var(--muted)}
+.recind.live{color:var(--red)}
+.clips{display:grid;gap:10px}
+.clip{display:grid;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.clip audio{width:100%;height:36px}
+.clip a{color:var(--accent)}

@@ -68,6 +68,25 @@ stable: saved history refers to them. Add new ids rather than reusing old ones.
 - **Higher level:** the summary looks for criteria of the top level (from
   `levels`) heard in at least half of the questions.
 
+## Recording answers
+
+Tick *Spela in examinandens svar* before starting a round. The app then asks
+the examiner to check with the examinee first, and opens the microphone only
+after that. The consent is saved with the round.
+
+- Recording follows the clock: it starts, pauses and resumes with it, and each
+  question gets its own clip. Phase changes are marked inside the clip, so a
+  later transcription step can tell the answer from the follow-up.
+- Clips are kept in the browser's IndexedDB (Opus in WebM, or AAC in MP4 on
+  Safari, at 32 kbit/s: about 4 MB per 15 minutes). They never leave the device
+  unless someone downloads one. Exported history does not include audio.
+- Recording can be stopped mid-round. Clips can be deleted one at a time, per
+  round, or all at once, and clearing the history deletes its audio.
+- The microphone is released as soon as the round leaves the question view.
+- Known limit: a clip still being recorded is lost if the page is reloaded or
+  closed. Clips are saved when the examiner moves to another question, ends the
+  recording to listen, or finishes the round.
+
 ## What must never be committed
 
 This repo is meant to be public. Only the group's own questions, page
@@ -90,5 +109,7 @@ npm run validate      # validate all bundled packs
 | `js/summary.js` | Round records, verdict, study list, text export (pure) |
 | `js/clock.js` | Phase clock based on timestamps, so it does not drift in a background tab |
 | `js/store.js` | `localStorage`, namespaced per pack |
+| `js/recorder.js` | Microphone recording that follows the clock, with phase marks |
+| `js/audio-store.js` | Recorded clips in IndexedDB |
 | `js/strings.sv.js` | Every UI string. Copy it to add a language |
 | `tools/import-prototype.mjs` | One-off converter from the v3 prototype HTML |

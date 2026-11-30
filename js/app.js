@@ -6,6 +6,8 @@ import { loadPackFromUrl, loadPackFromFiles, validatePack, indexPack } from "./p
 import * as Clock from "./clock.js";
 import { newRecord, emptyAnswer, summarize, exportText, RATINGS } from "./summary.js";
 import { store, mergeHistory } from "./store.js";
+import { AnswerRecorder, extensionFor, fixDuration } from "./recorder.js";
+import { audioStore } from "./audio-store.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -19,6 +21,8 @@ let prefs = store.loadPrefs();
 let selSet = null;
 let bundled = [];
 let packProblem = null; // { errors, warnings } from the last failed load
+const recorder = new AnswerRecorder();
+const canRecord = AnswerRecorder.supported() && audioStore.available();
 
 // ---------------------------------------------------------------- boot
 
@@ -169,21 +173,76 @@ function buildSetup() {
     </div>
     <p class="muted small">${S.timingNote(S.dur(perQ), S.dur(perQ * n), margin > 0 ? S.dur(margin) : "")}</p>
     ${P.warnings.length ? warningsBlock(P.warnings) : ""}
-    <div class="row"><button class="primary" id="startBtn">${S.startRound}</button>
+    <div class="row" id="startRow"><button class="primary" id="startBtn">${S.startRound}</button>
       <label class="row small muted" style="gap:6px"><input type="checkbox" id="beep"> ${S.beepOnPhase}</label>
-      <button id="resumeBtn" hidden></button></div>`;
+      ${canRecord ? `<label class="row small muted" style="gap:6px"><input type="checkbox" id="recWant"> ${S.recWant}</label>` : ""}
+      <button id="resumeBtn" hidden></button></div>
+    <p class="small muted">${canRecord ? S.recWantNote : S.recUnsupported} <span id="recUsage"></span> <button class="small" id="recDeleteAll" hidden>${S.recDeleteAll}</button></p>
+    <div class="consent" id="consent" hidden role="dialog" aria-labelledby="consentH">
+      <h3 id="consentH">${S.consentHeading}</h3>
+      <p id="consentText"></p>
+      <p class="small" id="consentMsg" aria-live="polite"></p>
+      <div class="row"><button class="primary" id="consentYes">${S.consentYes}</button><button id="consentNo">${S.consentNo}</button><button id="consentCancel">${S.consentCancel}</button></div>
+    </div>`;
   $("nameEx").value = prefs.examinee;
   $("nameExr").value = prefs.examiner;
   $("beep").checked = prefs.beep !== false;
-  const savePrefs = () => { prefs.examinee = $("nameEx").value.trim(); prefs.examiner = $("nameExr").value.trim(); prefs.beep = $("beep").checked; store.savePrefs(prefs); };
+  if (canRecord) $("recWant").checked = !!prefs.record;
+  const savePrefs = () => {
+    prefs.examinee = $("nameEx").value.trim(); prefs.examiner = $("nameExr").value.trim(); prefs.beep = $("beep").checked;
+    if (canRecord) prefs.record = $("recWant").checked;
+    store.savePrefs(prefs);
+  };
   $("nameEx").oninput = $("nameExr").oninput = $("beep").onchange = savePrefs;
+  if (canRecord) $("recWant").onchange = savePrefs;
   $("swapNames").onclick = () => { [$("nameEx").value, $("nameExr").value] = [$("nameExr").value, $("nameEx").value]; savePrefs(); };
-  $("startBtn").onclick = () => {
-    savePrefs();
+
+  const begin = async (recording) => {
+    // An unfinished round being replaced is discarded, and so is its audio
+    if (session && !session.done) await audioStore.deleteRecord(session.record.id).catch(() => {});
     session = { record: newRecord(P, selSet, prefs.examinee, prefs.examiner), qi: 0, clock: Clock.newClock(), done: false };
+    session.record.recording = recording ? { consentAt: new Date().toISOString(), stopped: false } : null;
+    $("consent").hidden = true; $("startRow").hidden = false;
     saveSession(); renderQ(); show("run");
   };
+  $("startBtn").onclick = () => {
+    savePrefs();
+    if (!(canRecord && prefs.record)) return begin(false);
+    // Consent first: the examiner asks, and only then is the microphone opened
+    $("consentText").textContent = S.consentText(prefs.examinee);
+    $("consentMsg").textContent = "";
+    $("consent").hidden = false; $("startRow").hidden = true;
+    $("consentYes").focus();
+  };
+  $("consentYes").onclick = async () => {
+    $("consentMsg").textContent = S.micAsking;
+    try { await recorder.open(); }
+    catch (e) { $("consentMsg").textContent = e?.name === "NotFoundError" ? S.micMissing : S.micDenied; return; }
+    begin(true);
+  };
+  $("consentNo").onclick = () => begin(false);
+  $("consentCancel").onclick = () => { $("consent").hidden = true; $("startRow").hidden = false; };
   $("resumeBtn").onclick = () => { renderQ(); show("run"); };
+}
+
+/** "3 inspelningar på den här enheten, 1,2 MB." plus a delete-all button. */
+async function renderRecUsage() {
+  if (!canRecord || !$("recUsage")) return;
+  let u;
+  try { u = await audioStore.usage(P.id); } catch { return; }
+  $("recUsage").textContent = u.count ? S.recUsage(u.count, (u.bytes / 1e6).toFixed(u.bytes < 1e6 ? 2 : 1).replace(".", ",")) : "";
+  const del = $("recDeleteAll");
+  del.hidden = !u.count;
+  del.textContent = S.recDeleteAll; delete del.dataset.arm;
+  del.onclick = async () => {
+    if (!del.dataset.arm) {
+      del.dataset.arm = "1"; del.textContent = S.recDeleteAllConfirm;
+      setTimeout(() => { if (del.dataset.arm) { delete del.dataset.arm; del.textContent = S.recDeleteAll; } }, 4000);
+      return;
+    }
+    await audioStore.deletePack(P.id);
+    renderRecUsage();
+  };
 }
 
 function renderSetup() {
@@ -203,6 +262,7 @@ function renderSetup() {
   if (inProgress) $("resumeBtn").textContent = S.resume(session.record.setName, session.qi + 1);
   renderHistory();
   renderBank();
+  renderRecUsage();
 }
 
 // ---------------------------------------------------------------- history
@@ -248,7 +308,11 @@ function renderHistory() {
   };
   const clear = $("clearHist");
   clear.onclick = () => {
-    if (clear.dataset.arm) { history = []; saveHistory(); show("setup"); return; }
+    if (clear.dataset.arm) {
+      // The rounds' recordings go with them
+      Promise.all(history.map((r) => audioStore.deleteRecord(r.id).catch(() => {}))).then(renderRecUsage);
+      history = []; saveHistory(); show("setup"); return;
+    }
     clear.dataset.arm = "1"; clear.textContent = S.histClearConfirm;
     setTimeout(() => { if (clear.isConnected) { delete clear.dataset.arm; clear.textContent = S.histClear; } }, 4000);
   };
@@ -309,6 +373,8 @@ function buildRun() {
       <div class="row clockbtns">
         <button class="primary" id="playBtn"></button>
         <button id="skipPhase"></button>
+        <span class="recind small" id="recInd" hidden aria-live="polite"></span>
+        <button class="small" id="recStop" hidden>${S.recStop}</button>
         <span class="muted small" id="qcount"></span>
       </div>
     </div>
@@ -324,6 +390,12 @@ function buildRun() {
       <p class="qtext" id="qtext"></p>
       <div id="followBox"><h3>${S.followupsHeading}</h3><ul class="follow" id="qfollow"></ul></div>
       ${P.generalFollowups.length ? `<div class="genfollow"><h3>${S.generalFollowupsHeading}</h3><ul class="follow small">${P.generalFollowups.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
+    </div>
+    <div class="panel" style="margin-top:14px" id="clipsPanel" hidden>
+      <h3>${S.clipsHeading}</h3>
+      <p class="small muted">${S.clipsIntro}</p>
+      <div class="clips" id="qclips"></div>
+      <div><button id="clipFinish" hidden>${S.clipFinishNow}</button></div>
     </div>
     <div class="two" style="margin-top:14px">
       <div class="panel">
@@ -359,14 +431,22 @@ function buildRun() {
   const ans = () => session.record.answers[session.record.questionIds[session.qi]];
   $("playBtn").onclick = () => {
     const c = session.clock, now = Date.now();
-    if (Clock.isRunning(c)) { Clock.pause(c, now); releaseWake(); }
-    else { Clock.start(c, now); wake(); audio(); }
-    renderClock(); saveSession();
+    if (Clock.isRunning(c)) { Clock.pause(c, now); releaseWake(); recorder.pause(); }
+    else { Clock.start(c, now); wake(); audio(); recStartOrResume(); }
+    renderClock(); renderRecInd(); renderClips(); saveSession();
   };
+  $("clipFinish").onclick = async () => { await endClip(); renderClips(); };
   $("skipPhase").onclick = () => {
     const c = session.clock, last = P.exam.phases.length - 1;
     Clock.goToPhase(c, Math.min(c.phase + 1, last), Date.now());
+    recorder.mark(P.exam.phases[c.phase].id);
     renderClock(); saveSession();
+  };
+  $("recStop").onclick = async () => {
+    session.record.recording.stopped = true;
+    saveSession();
+    await endClip(); recorder.close();
+    renderRecInd(); renderClips();
   };
   $("passBox").onchange = (e) => {
     const a = ans(); a.pass = e.target.checked;
@@ -379,24 +459,30 @@ function buildRun() {
   $("runExr").oninput = (e) => { session.record.examiner = e.target.value; saveSession(); };
   $("runSwap").onclick = () => { const r = session.record; [r.examinee, r.examiner] = [r.examiner, r.examinee]; renderRoles(); saveSession(); };
   $("prevQ").onclick = () => gotoQ(session.qi - 1);
-  $("toStart").onclick = () => { Clock.pause(session.clock, Date.now()); releaseWake(); saveSession(); show("setup"); };
+  $("toStart").onclick = async () => {
+    Clock.pause(session.clock, Date.now()); releaseWake(); saveSession();
+    await endClip(); recorder.close();
+    show("setup");
+  };
   $("nextQ").onclick = () => {
     if (session.qi < session.record.questionIds.length - 1) return gotoQ(session.qi + 1);
     finishRound();
   };
 }
 
-function gotoQ(i) {
+async function gotoQ(i) {
   Clock.resetForQuestion(session.clock, Date.now());
   releaseWake();
+  await endClip();
   session.qi = i;
   renderQ(); saveSession();
   window.scrollTo({ top: 0 });
 }
 
-function finishRound() {
+async function finishRound() {
   Clock.pause(session.clock, Date.now());
   releaseWake();
+  await endClip(); recorder.close();
   session.done = true;
   session.record.finishedAt = new Date().toISOString();
   const rec = structuredClone(session.record);
@@ -468,6 +554,8 @@ function renderQ() {
   $("prevQ").disabled = session.qi === 0;
   $("nextQ").textContent = session.qi === session.record.questionIds.length - 1 ? S.toSummary : S.nextQ;
   renderClock();
+  renderRecInd();
+  renderClips();
 }
 
 function renderLights() {
@@ -503,6 +591,8 @@ setInterval(() => {
   const now = Date.now();
   const ev = Clock.tick(session.clock, P.exam.phases, totalSec(), now);
   if (ev.length) beep();
+  // Date the mark back to the real rollover: the new phase has already run for phaseMs
+  if (ev.includes("phaseEnd")) recorder.mark(P.exam.phases[session.clock.phase].id, performance.now() - session.clock.phaseMs);
   if (!$("run").hidden) renderClock();
   if (ev.length || now - lastSave > 2000) { saveSession(); lastSave = now; }
 }, 250);
@@ -529,6 +619,114 @@ function beep() {
 let wakeLock = null;
 async function wake() { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { /* not supported */ } }
 function releaseWake() { try { wakeLock?.release(); } catch { /* already released */ } wakeLock = null; }
+
+// ---------------------------------------------------------------- recording
+
+const recActive = () => canRecord && !!session?.record.recording && !session.record.recording.stopped;
+
+/** Clock started: start a clip for this question, or resume the paused one. */
+async function recStartOrResume() {
+  if (!recActive()) return;
+  try {
+    if (recorder.active) recorder.resume();
+    else {
+      const qid = session.record.questionIds[session.qi];
+      await recorder.begin({ packId: P.id, recordId: session.record.id, questionId: qid }, P.exam.phases[session.clock.phase].id);
+      // The examiner may have paused while the microphone was opening
+      if (!Clock.isRunning(session.clock)) recorder.pause();
+    }
+  } catch (e) {
+    console.warn("recording failed", e);
+    session.record.recording.stopped = true; saveSession();
+    $("recInd").textContent = S.recError;
+    return;
+  }
+  renderRecInd(); renderClips();
+}
+
+/** Save the current clip, if any. Called when leaving a question. */
+async function endClip() {
+  if (!recorder.active) return;
+  try {
+    const clip = await recorder.end();
+    if (!clip) return;
+    const same = (await audioStore.forRecord(clip.recordId)).filter((c) => c.questionId === clip.questionId);
+    clip.seq = same.reduce((m, c) => Math.max(m, c.seq), 0) + 1;
+    clip.id = `${clip.recordId}-${clip.questionId}-${clip.seq}`;
+    await audioStore.put(clip);
+  } catch (e) {
+    console.warn("saving recording failed", e);
+  }
+  renderRecInd();
+}
+
+function renderRecInd() {
+  const ind = $("recInd");
+  if (!ind || !session) return;
+  const r = session.record.recording;
+  ind.hidden = !canRecord || !r;
+  $("recStop").hidden = !recActive();
+  if (!r) return;
+  ind.classList.toggle("live", recorder.recording);
+  ind.textContent = r.stopped ? S.recStopped : recorder.recording ? S.recLive : recorder.active ? S.recPaused : S.recOn;
+}
+
+// Object URLs for <audio> elements, per container, so they are freed on re-render
+const clipUrls = new Map();
+function clipList(container, clips, { withQuestion = false, onDelete = null } = {}) {
+  (clipUrls.get(container) ?? []).forEach((u) => URL.revokeObjectURL(u));
+  const urls = clips.map((c) => URL.createObjectURL(c.blob));
+  clipUrls.set(container, urls);
+  const phaseLabel = (id) => P.exam.phases.find((p) => p.id === id)?.label ?? id;
+  const qn = (c) => session?.record.id === c.recordId
+    ? session.record.questionIds.indexOf(c.questionId) + 1
+    : (history.find((h) => h.id === c.recordId)?.questionIds.indexOf(c.questionId) ?? -1) + 1;
+  container.innerHTML = clips.map((c, i) => {
+    const label = [withQuestion ? S.question(qn(c)).replace(/^./, (x) => x.toUpperCase()) : "", clips.filter((x) => x.questionId === c.questionId).length > 1 ? S.clipPart(c.seq) : ""].filter(Boolean).join(" · ");
+    const marks = (c.marks ?? []).map((m) => `${esc(phaseLabel(m.phase))} ${Clock.fmt(Math.floor(m.atMs / 1000))}`).join(" · ");
+    const meta = [label ? `<b>${esc(label)}</b>` : "", marks ? `<span class="muted">${S.recMarks}: ${marks}</span>` : ""].filter(Boolean).join(" · ");
+    return `<div class="clip"><div class="small">${meta}</div>
+      <audio controls preload="metadata" src="${urls[i]}"></audio>
+      <div class="row"><a class="small" href="${urls[i]}" download="${esc(`${c.packId}-${c.questionId}-${c.seq}.${extensionFor(c.mimeType)}`)}">${S.clipDownload}</a>
+      ${onDelete ? `<button class="small" data-del="${esc(c.id)}">${S.clipDelete}</button>` : ""}</div></div>`;
+  }).join("");
+  container.querySelectorAll("audio").forEach(fixDuration);
+  if (onDelete) container.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { await audioStore.deleteClip(b.dataset.del); onDelete(); });
+}
+
+async function renderClips() {
+  const panel = $("clipsPanel");
+  if (!panel || !session || !canRecord) return;
+  const qid = session.record.questionIds[session.qi];
+  let clips = [];
+  try { clips = (await audioStore.forRecord(session.record.id)).filter((c) => c.questionId === qid); } catch { /* no IndexedDB */ }
+  const canFinish = recorder.active && !recorder.recording;
+  panel.hidden = !clips.length && !canFinish;
+  clipList($("qclips"), clips, { onDelete: renderClips });
+  $("clipFinish").hidden = !canFinish;
+}
+
+async function renderSummaryClips(rec) {
+  const box = $("sumRec");
+  if (!box) return;
+  let clips = [];
+  try { clips = await audioStore.forRecord(rec.id); } catch { /* no IndexedDB */ }
+  clips.sort((a, b) => rec.questionIds.indexOf(a.questionId) - rec.questionIds.indexOf(b.questionId) || a.seq - b.seq);
+  $("sumRecWrap").hidden = !clips.length && !rec.recording;
+  if (!clips.length) { box.innerHTML = `<p class="muted small">${S.recNone}</p>`; $("recDelRound").hidden = true; return; }
+  clipList(box, clips, { withQuestion: true, onDelete: () => renderSummaryClips(rec) });
+  const del = $("recDelRound");
+  del.hidden = false; del.textContent = S.recDeleteRound; delete del.dataset.arm;
+  del.onclick = async () => {
+    if (!del.dataset.arm) {
+      del.dataset.arm = "1"; del.textContent = S.recDeleteRoundConfirm;
+      setTimeout(() => { if (del.dataset.arm) { delete del.dataset.arm; del.textContent = S.recDeleteRound; } }, 4000);
+      return;
+    }
+    await audioStore.deleteRecord(rec.id);
+    renderSummaryClips(rec);
+  };
+}
 
 // ---------------------------------------------------------------- summary
 
@@ -570,6 +768,12 @@ function renderSummary(rec, fromHistory) {
       <thead><tr><th>${S.tableQ}</th><th>${S.tableLight}</th><th>${S.tableCounts}</th></tr></thead>
       <tbody>${sum.perQuestion.map((p) => `<tr><td><b>${p.n}.</b> ${esc(p.q.text.length > 110 ? p.q.text.slice(0, 108) + "…" : p.q.text)}${p.a.note ? `<div class="small muted" style="margin-top:4px">${esc(p.a.note)}</div>` : ""}</td><td><span class="pill ${p.light || "n"}">${p.a.pass ? S.passName : S.lightName[p.light]}</span></td><td class="num">${p.counts.ja} / ${p.counts.delvis} / ${p.counts.nej} / ${p.counts.unrated}</td></tr>`).join("")}</tbody>
     </table></div>
+    <div id="sumRecWrap" hidden>
+      <h3 style="margin-bottom:6px">${S.recSummaryHeading}</h3>
+      <p class="small muted" style="margin-bottom:8px">${S.recSummaryIntro}</p>
+      <div class="clips" id="sumRec"></div>
+      <button class="small" id="recDelRound" hidden>${S.recDeleteRound}</button>
+    </div>
     <div>
       <h3 style="margin-bottom:6px">${S.exportHeading}</h3>
       <p class="small muted" style="margin-bottom:8px">${S.exportIntro}</p>
@@ -577,6 +781,7 @@ function renderSummary(rec, fromHistory) {
       <div class="row" style="margin-top:8px"><button id="copyBtn">${S.copySummary}</button><span class="small muted" id="copyMsg" aria-live="polite"></span></div>
     </div>`;
 
+  if (canRecord) renderSummaryClips(rec);
   $("copyBtn").onclick = () => copy(text, $("copyMsg"), $("copyText"));
   $("sumBack").onclick = () => { if (fromHistory) show("setup"); else { renderQ(); show("run"); } };
   if (!fromHistory) $("swap").onclick = () => {

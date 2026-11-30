@@ -25,6 +25,7 @@ export function newRecord(pack, setId, examinee, examiner, now = Date.now()) {
     examinee, examiner,
     startedAt: new Date(now).toISOString(),
     finishedAt: null,
+    recording: null,   // { consentAt, stopped } when the examinee agreed to recording
     answers: Object.fromEntries(set.questions.map((id) => [id, emptyAnswer()])),
   };
 }
