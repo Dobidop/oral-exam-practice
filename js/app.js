@@ -11,6 +11,7 @@ import { audioStore } from "./audio-store.js";
 import { transcribe, transcriptionSupported } from "./transcriber.js";
 import { transcriptParts, transcriptText } from "./transcript.js";
 import { ASR_MODELS, defaultModel } from "./config.js";
+import { initAi, renderAiSettings, renderAiSummary } from "./ai-ui.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -30,6 +31,13 @@ const canTranscribe = canRecord && transcriptionSupported();
 
 // ---------------------------------------------------------------- boot
 
+initAi({
+  S, esc, $,
+  pack: () => P,
+  persist: persistRecord,
+  rerender: (rec, msg) => { renderSummary(rec, summaryFromHistory); if (msg) $("aiFlash").textContent = msg; },
+  transcripts: (rec) => transcriptMap(rec),
+});
 init();
 
 async function init() {
@@ -189,6 +197,7 @@ function buildSetup() {
       <label class="row" style="gap:6px"><input type="checkbox" id="asrAuto"> ${S.asrAuto}</label>
       <span class="muted">${S.asrNote}</span>` : `<span class="muted">${S.asrUnsupported}</span>`}
     </div>` : ""}
+    ${canTranscribe ? `<div id="aiSettings"></div>` : ""}
     <div class="consent" id="consent" hidden role="dialog" aria-labelledby="consentH">
       <h3 id="consentH">${S.consentHeading}</h3>
       <p id="consentText"></p>
@@ -207,6 +216,7 @@ function buildSetup() {
   $("nameEx").oninput = $("nameExr").oninput = $("beep").onchange = savePrefs;
   if (canRecord) $("recWant").onchange = savePrefs;
   if (canTranscribe) {
+    renderAiSettings($("aiSettings"));
     $("asrModel").value = asrModel();
     $("asrAuto").checked = !!prefs.asrAuto;
     $("asrModel").onchange = () => { prefs.asrModel = $("asrModel").value; store.savePrefs(prefs); };
@@ -859,7 +869,9 @@ async function transcriptMap(rec) {
 
 // ---------------------------------------------------------------- summary
 
+let summaryFromHistory = false;
 function renderSummary(rec, fromHistory) {
+  summaryFromHistory = fromHistory;
   const sum = summarize(P, rec);
   const v = sum.verdict;
   const qlist = (xs) => xs.map((x) => `${x.n} (${S.lightName[x.light].toLowerCase()})`).join(", ");
@@ -903,6 +915,12 @@ function renderSummary(rec, fromHistory) {
       <div class="clips" id="sumRec"></div>
       <div class="row"><button class="small" id="asrAll" hidden>${S.asrRunAll}</button><button class="small" id="recDelRound" hidden>${S.recDeleteRound}</button></div>
     </div>
+    <div data-ai-wrap hidden>
+      <h3 style="margin-bottom:6px">${S.aiSumHeading}</h3>
+      <p class="small muted" style="margin-bottom:8px">${S.aiSumIntro}</p>
+      <p class="small" id="aiFlash" aria-live="polite"></p>
+      <div class="aibox" id="sumAi" data-ai-box></div>
+    </div>
     <div>
       <h3 style="margin-bottom:6px">${S.exportHeading}</h3>
       <p class="small muted" style="margin-bottom:8px">${S.exportIntro}</p>
@@ -913,6 +931,7 @@ function renderSummary(rec, fromHistory) {
     </div>`;
 
   if (canRecord) renderSummaryClips(rec);
+  if (canTranscribe) renderAiSummary(rec, $("sumAi"));
   $("copyBtn").onclick = () => copy($("copyText").textContent, $("copyMsg"), $("copyText"));
   $("exportTx").onchange = async () => {
     const on = $("exportTx").checked;
@@ -930,6 +949,15 @@ function renderSummary(rec, fromHistory) {
 }
 
 // ---------------------------------------------------------------- helpers
+
+/** Save a finished round edited from the summary, in history and in the session. */
+function persistRecord(rec) {
+  const copy = structuredClone(rec);
+  const at = history.findIndex((h) => h.id === rec.id);
+  if (at >= 0) history[at] = history[at] === rec ? rec : copy;
+  if (session?.record.id === rec.id && session.record !== rec) session.record = structuredClone(rec);
+  saveHistory(); saveSession();
+}
 
 function saveSession() {
   if (!session || !P) return;

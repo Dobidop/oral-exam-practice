@@ -32,6 +32,24 @@ export const store = {
   loadLastPack: () => get(key("lastPack"), null),
   saveLastPack: (ref) => set(key("lastPack"), ref),
 
+  // LLM endpoint settings (no key): { preset, provider, baseUrl, model }
+  loadAi: () => get(key("ai"), null),
+  saveAi: (cfg) => set(key("ai"), cfg),
+
+  // The API key lives in sessionStorage (gone when the browser closes) unless
+  // the user asks to remember it on this device. Never exported, never in history.
+  loadAiKey: () => {
+    try { return sessionStorage.getItem(key("aiKey")) ?? localStorage.getItem(key("aiKey")) ?? ""; } catch { return ""; }
+  },
+  aiKeyRemembered: () => { try { return localStorage.getItem(key("aiKey")) !== null; } catch { return false; } },
+  saveAiKey: (k, remember) => {
+    try {
+      localStorage.removeItem(key("aiKey")); sessionStorage.removeItem(key("aiKey"));
+      if (k) (remember ? localStorage : sessionStorage).setItem(key("aiKey"), k);
+      return true;
+    } catch { return false; }
+  },
+
   // Packs the user opened from a file are kept here, so a reload keeps them.
   loadLocalPacks: () => get(key("localPacks"), {}),
   saveLocalPack: (pack) => { const all = store.loadLocalPacks(); all[pack.id] = pack; return set(key("localPacks"), all); },

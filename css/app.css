@@ -180,3 +180,25 @@ header .row{justify-content:space-between;align-items:flex-start}
 .spinner{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+
+/* AI analysis */
+.aiset{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.aiset summary{cursor:pointer}
+.aiset[open] summary{margin-bottom:8px}
+.aiset > *:not(summary){margin-top:8px}
+.aigrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.aigrid label{display:grid;gap:3px;color:var(--muted)}
+.aigrid label.row{display:flex;color:inherit}
+.aigrid .wide{grid-column:1/-1}
+.aigrid select,.aigrid input[type=text],.aigrid input[type=password]{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;box-sizing:border-box}
+@media (max-width:560px){.aigrid{grid-template-columns:1fr}}
+.aibox{display:grid;gap:12px}
+.aiq{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px;background:var(--bg)}
+.aiq h4{margin:0;font-size:.95rem}
+.aiq h5{margin:4px 0 0;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.aiq ul{margin:0;padding-left:1.2em}
+.aitbl td:nth-child(2),.aitbl td:nth-child(3){white-space:nowrap;width:1%}
+.aiquote{font-size:.82rem;color:var(--muted);font-style:italic;margin-top:2px}
+.aiquote .warn{font-style:normal;font-weight:500}
+.pill.diff{outline:2px solid var(--accent);outline-offset:1px}
+.aiprobe{padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px}

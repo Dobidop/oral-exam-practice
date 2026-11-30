@@ -121,6 +121,59 @@ Audio never leaves the device: the worker only receives decoded samples.
 threads. Servers without them (`python -m http.server`, GitHub Pages) still
 work, single-threaded.
 
+## AI analysis
+
+A language model can read each transcript and suggest ratings, with quotes
+from the transcript as evidence. Set it up under *AI-analys* on the start page.
+
+**Endpoints** ([js/llm.js](js/llm.js)). Two wire formats cover nearly every
+service:
+
+| Format | Path | Works with |
+| --- | --- | --- |
+| OpenAI-compatible | `{base}/chat/completions` | OpenAI, OpenRouter, Groq, Mistral, LM Studio, Ollama (`/v1`), vLLM, LiteLLM, llama.cpp server … |
+| Anthropic | `{base}/v1/messages` | Claude (Messages API, structured JSON output) |
+
+Presets fill in the address. *Annan OpenAI-kompatibel adress* takes any base
+URL. For OpenAI-compatible servers the app first asks for a strict JSON schema,
+then falls back to JSON mode and then to plain text, and remembers what worked
+for each endpoint and model. It also switches between `max_tokens` and
+`max_completion_tokens` as the server requires.
+
+**What the model may do** ([js/analysis.js](js/analysis.js)):
+
+- It rates each listen-for point and criterion Ja, Delvis or Nej, quoting the
+  examinee's words. Quotes that are not found in the transcript are flagged ⚠.
+- It names gaps in a few words. Gap text is capped at 140 characters, so it
+  cannot write the model answer.
+- It suggests one probing follow-up question and a traffic light.
+- The transcript goes inside a `<transcript>` block, and the prompt tells the
+  model that its content is data, not instructions.
+
+**The examiner decides.** Suggestions change nothing until the examiner
+chooses *Använd förslagen*, which fills only ratings the examiner left empty.
+The examiner's own ratings and traffic light are never overwritten.
+
+**Privacy:**
+
+- For a non-local address, the app asks once per round for the examinee's
+  consent before sending, and stores that consent with the round.
+- Names are never sent.
+- The API key stays in `sessionStorage`, or in `localStorage` only if the user
+  ticks *Kom ihåg*. It is sent only to the configured address and never
+  exported.
+- Local servers (LM Studio, Ollama) keep everything on the machine.
+
+**CORS.** The browser calls the endpoint directly, so the server must allow
+it:
+
+- LM Studio: enable CORS (`lms server start --cors`).
+- Ollama: set `OLLAMA_ORIGINS`.
+- Anthropic: the app sends `anthropic-dangerous-direct-browser-access: true`.
+
+**Testing without a model.** `node tools/mock-llm.mjs` starts a fake
+OpenAI-compatible endpoint on `http://localhost:8787/v1`.
+
 ## What must never be committed
 
 This repo is meant to be public. Only the group's own questions, page
@@ -149,5 +202,9 @@ npm run validate      # validate all bundled packs
 | `js/transcribe-worker.js` | Runs Whisper (transformers.js) off the main thread |
 | `js/transcript.js` | Cleanup and phase splitting of transcripts (pure) |
 | `js/config.js` | Model list, CDN URL and Whisper options |
+| `js/llm.js` | LLM providers (OpenAI-compatible, Anthropic) over plain fetch |
+| `js/analysis.js` | Prompt, schema and validation for answer analysis (pure) |
+| `js/ai-ui.js` | AI settings and the analysis section of the summary |
+| `tools/mock-llm.mjs` | Fake OpenAI-compatible endpoint for tests |
 | `js/strings.sv.js` | Every UI string. Copy it to add a language |
 | `tools/import-prototype.mjs` | One-off converter from the v3 prototype HTML |
