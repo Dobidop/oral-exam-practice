@@ -8,6 +8,9 @@ import { newRecord, emptyAnswer, summarize, exportText, RATINGS } from "./summar
 import { store, mergeHistory } from "./store.js";
 import { AnswerRecorder, extensionFor, fixDuration } from "./recorder.js";
 import { audioStore } from "./audio-store.js";
+import { transcribe, transcriptionSupported } from "./transcriber.js";
+import { transcriptParts, transcriptText } from "./transcript.js";
+import { ASR_MODELS, defaultModel } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -23,6 +26,7 @@ let bundled = [];
 let packProblem = null; // { errors, warnings } from the last failed load
 const recorder = new AnswerRecorder();
 const canRecord = AnswerRecorder.supported() && audioStore.available();
+const canTranscribe = canRecord && transcriptionSupported();
 
 // ---------------------------------------------------------------- boot
 
@@ -178,6 +182,13 @@ function buildSetup() {
       ${canRecord ? `<label class="row small muted" style="gap:6px"><input type="checkbox" id="recWant"> ${S.recWant}</label>` : ""}
       <button id="resumeBtn" hidden></button></div>
     <p class="small muted">${canRecord ? S.recWantNote : S.recUnsupported} <span id="recUsage"></span> <button class="small" id="recDeleteAll" hidden>${S.recDeleteAll}</button></p>
+    ${canRecord ? `<div class="asrset small">
+      <b>${S.asrHeading}</b>
+      ${canTranscribe ? `<label class="row" style="gap:6px">${S.asrModel}
+        <select id="asrModel">${ASR_MODELS.map((m) => `<option value="${m.id}">${esc(S.asrModelOption(m.label, Math.min(...Object.values(m.mb)), Math.max(...Object.values(m.mb))))}</option>`).join("")}</select></label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="asrAuto"> ${S.asrAuto}</label>
+      <span class="muted">${S.asrNote}</span>` : `<span class="muted">${S.asrUnsupported}</span>`}
+    </div>` : ""}
     <div class="consent" id="consent" hidden role="dialog" aria-labelledby="consentH">
       <h3 id="consentH">${S.consentHeading}</h3>
       <p id="consentText"></p>
@@ -195,6 +206,12 @@ function buildSetup() {
   };
   $("nameEx").oninput = $("nameExr").oninput = $("beep").onchange = savePrefs;
   if (canRecord) $("recWant").onchange = savePrefs;
+  if (canTranscribe) {
+    $("asrModel").value = asrModel();
+    $("asrAuto").checked = !!prefs.asrAuto;
+    $("asrModel").onchange = () => { prefs.asrModel = $("asrModel").value; store.savePrefs(prefs); };
+    $("asrAuto").onchange = () => { prefs.asrAuto = $("asrAuto").checked; store.savePrefs(prefs); };
+  }
   $("swapNames").onclick = () => { [$("nameEx").value, $("nameExr").value] = [$("nameExr").value, $("nameEx").value]; savePrefs(); };
 
   const begin = async (recording) => {
@@ -654,6 +671,7 @@ async function endClip() {
     clip.seq = same.reduce((m, c) => Math.max(m, c.seq), 0) + 1;
     clip.id = `${clip.recordId}-${clip.questionId}-${clip.seq}`;
     await audioStore.put(clip);
+    if (canTranscribe && prefs.asrAuto) runTranscription(clip.id);
   } catch (e) {
     console.warn("saving recording failed", e);
   }
@@ -688,9 +706,12 @@ function clipList(container, clips, { withQuestion = false, onDelete = null } = 
     return `<div class="clip"><div class="small">${meta}</div>
       <audio controls preload="metadata" src="${urls[i]}"></audio>
       <div class="row"><a class="small" href="${urls[i]}" download="${esc(`${c.packId}-${c.questionId}-${c.seq}.${extensionFor(c.mimeType)}`)}">${S.clipDownload}</a>
-      ${onDelete ? `<button class="small" data-del="${esc(c.id)}">${S.clipDelete}</button>` : ""}</div></div>`;
+      ${onDelete ? `<button class="small" data-del="${esc(c.id)}">${S.clipDelete}</button>` : ""}</div>
+      ${canTranscribe || c.transcript ? `<div class="tx" data-tx="${esc(c.id)}"></div>` : ""}</div>`;
   }).join("");
   container.querySelectorAll("audio").forEach(fixDuration);
+  clips.forEach((c) => { clipCache.set(c.id, c); });
+  container.querySelectorAll("[data-tx]").forEach((el) => renderTx(el, clipCache.get(el.dataset.tx)));
   if (onDelete) container.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => { await audioStore.deleteClip(b.dataset.del); onDelete(); });
 }
 
@@ -715,6 +736,10 @@ async function renderSummaryClips(rec) {
   $("sumRecWrap").hidden = !clips.length && !rec.recording;
   if (!clips.length) { box.innerHTML = `<p class="muted small">${S.recNone}</p>`; $("recDelRound").hidden = true; return; }
   clipList(box, clips, { withQuestion: true, onDelete: () => renderSummaryClips(rec) });
+  const missing = clips.filter((c) => !c.transcript);
+  $("asrAll").hidden = !canTranscribe || !missing.length;
+  $("asrAll").onclick = () => { missing.forEach((c) => runTranscription(c.id)); $("asrAll").hidden = true; };
+  $("exportTxRow").hidden = !clips.some((c) => c.transcript);
   const del = $("recDelRound");
   del.hidden = false; del.textContent = S.recDeleteRound; delete del.dataset.arm;
   del.onclick = async () => {
@@ -726,6 +751,110 @@ async function renderSummaryClips(rec) {
     await audioStore.deleteRecord(rec.id);
     renderSummaryClips(rec);
   };
+}
+
+// ---------------------------------------------------------------- transcription
+
+const clipCache = new Map();   // clip id → clip, for re-rendering one transcript at a time
+const asrJobs = new Map();     // clip id → { stage, loaded, total, error }
+
+function asrModel() {
+  const m = ASR_MODELS.find((x) => x.id === prefs.asrModel);
+  // A model tuned for another language falls back to the default for this pack
+  return m && (!m.langs || m.langs.includes(P.language)) ? m.id : defaultModel(P.language);
+}
+
+async function runTranscription(clipId) {
+  if (asrJobs.has(clipId) && !asrJobs.get(clipId).error) return;
+  const job = { stage: "queued" };
+  asrJobs.set(clipId, job);
+  paintTx(clipId);
+  try {
+    const clip = clipCache.get(clipId) ?? await audioStore.get(clipId);
+    if (!clip) { asrJobs.delete(clipId); return; }
+    const modelId = asrModel();
+    const t = await transcribe(clip.blob, {
+      model: modelId,
+      language: P.language,
+      onProgress: (p) => { Object.assign(job, p); paintTx(clipId); },
+    });
+    t.modelLabel = ASR_MODELS.find((m) => m.id === modelId)?.label ?? modelId;
+    const updated = await audioStore.update(clipId, { transcript: t });
+    asrJobs.delete(clipId);
+    if (updated) clipCache.set(clipId, updated);
+    paintTx(clipId);
+    if (!$("summary").hidden) $("exportTxRow").hidden = false;
+  } catch (e) {
+    console.warn("transcription failed", e);
+    job.error = String(e?.message || e);
+    paintTx(clipId);
+  }
+}
+
+function paintTx(clipId) {
+  document.querySelectorAll(`[data-tx="${CSS.escape(clipId)}"]`).forEach((el) => renderTx(el, clipCache.get(clipId)));
+}
+
+function jobStatus(job) {
+  if (job.error) return S.asrFailed(job.error);
+  if (job.stage === "download") return job.total ? S.asrDownload(Math.floor((job.loaded / job.total) * 100), Math.round(job.total / 1e6)) : S.asrDownloadUnknown;
+  return { queued: S.asrQueued, decode: S.asrDecode, transcribe: S.asrWorking }[job.stage] ?? S.asrWorking;
+}
+
+function renderTx(el, clip) {
+  if (!el || !clip) return;
+  const id = clip.id, job = asrJobs.get(id), t = clip.transcript;
+  if (job && !job.error) {
+    el.innerHTML = `<p class="small muted" role="status"><span class="spinner" aria-hidden="true"></span> ${esc(jobStatus(job))}</p>`;
+    return;
+  }
+  const err = job?.error ? `<p class="small errtext">${esc(jobStatus(job))}</p>` : "";
+  if (!t) {
+    el.innerHTML = err + (canTranscribe ? `<button class="small" data-run>${job?.error ? S.asrRedo : S.asrRun}</button>` : "");
+    el.querySelector("[data-run]")?.addEventListener("click", () => runTranscription(id));
+    return;
+  }
+  const phaseLabel = (pid) => P.exam.phases.find((p) => p.id === pid)?.label ?? "";
+  const parts = transcriptParts(t, clip.marks);
+  const body = parts.length
+    ? parts.map((p) => `<p>${p.phase && P.exam.phases.length > 1 ? `<b class="txphase">${esc(phaseLabel(p.phase))}</b> ` : ""}${esc(p.text)}</p>`).join("")
+    : `<p class="muted">${S.asrEmpty}</p>`;
+  const edited = typeof t.edited === "string";
+  el.innerHTML = `${err}<div class="txbody"><h4>${S.asrHeadingClip}${edited ? ` <span class="muted small">· ${S.asrEdited}</span>` : ""}</h4>${body}
+    <p class="small muted">${esc(S.asrMeta(t.modelLabel ?? t.model, t.tier, Math.round((t.ms ?? 0) / 1000)))} · ${S.asrCaveat}</p>
+    <div class="row"><button class="small" data-edit>${S.asrEdit}</button>${canTranscribe ? `<button class="small" data-run>${S.asrRedo}</button>` : ""}</div></div>`;
+  el.querySelector("[data-run]")?.addEventListener("click", () => runTranscription(id));
+  el.querySelector("[data-edit]").onclick = () => {
+    el.innerHTML = `<div class="txbody"><h4>${S.asrHeadingClip}</h4>
+      <textarea class="txedit" aria-label="${S.asrHeadingClip}">${esc(transcriptText(t))}</textarea>
+      <div class="row"><button class="small primary" data-save>${S.asrSave}</button><button class="small" data-cancel>${S.asrCancel}</button>
+      ${edited ? `<button class="small" data-revert>${S.asrRevert}</button>` : ""}</div></div>`;
+    // `edited` is a string for a correction; null goes back to the model's text
+    const save = async (edited) => {
+      const next = { ...t };
+      if (typeof edited === "string") next.edited = edited; else delete next.edited;
+      const updated = await audioStore.update(id, { transcript: next });
+      if (updated) clipCache.set(id, updated);
+      paintTx(id);
+    };
+    el.querySelector("[data-save]").onclick = () => save(el.querySelector("textarea").value.trim());
+    el.querySelector("[data-cancel]").onclick = () => renderTx(el, clip);
+    el.querySelector("[data-revert]")?.addEventListener("click", () => save(null));
+  };
+}
+
+/** Question id → [{ label, text }] for the text export, in recording order. */
+async function transcriptMap(rec) {
+  const clips = (await audioStore.forRecord(rec.id)).sort((a, b) => a.seq - b.seq);
+  const phaseLabel = (pid) => P.exam.phases.find((p) => p.id === pid)?.label ?? "";
+  const map = new Map();
+  for (const c of clips) {
+    if (!c.transcript) continue;
+    const list = map.get(c.questionId) ?? [];
+    for (const p of transcriptParts(c.transcript, c.marks)) list.push({ label: p.phase ? phaseLabel(p.phase) : "", text: p.text });
+    map.set(c.questionId, list);
+  }
+  return map;
 }
 
 // ---------------------------------------------------------------- summary
@@ -772,17 +901,24 @@ function renderSummary(rec, fromHistory) {
       <h3 style="margin-bottom:6px">${S.recSummaryHeading}</h3>
       <p class="small muted" style="margin-bottom:8px">${S.recSummaryIntro}</p>
       <div class="clips" id="sumRec"></div>
-      <button class="small" id="recDelRound" hidden>${S.recDeleteRound}</button>
+      <div class="row"><button class="small" id="asrAll" hidden>${S.asrRunAll}</button><button class="small" id="recDelRound" hidden>${S.recDeleteRound}</button></div>
     </div>
     <div>
       <h3 style="margin-bottom:6px">${S.exportHeading}</h3>
       <p class="small muted" style="margin-bottom:8px">${S.exportIntro}</p>
+      <label class="row small" id="exportTxRow" hidden style="gap:6px;margin-bottom:6px"><input type="checkbox" id="exportTx"> ${S.exportWithTranscripts}</label>
+      <p class="small muted" id="exportTxNote" hidden style="margin-bottom:6px">${S.exportTranscriptsNote}</p>
       <pre class="copy" id="copyText">${esc(text)}</pre>
       <div class="row" style="margin-top:8px"><button id="copyBtn">${S.copySummary}</button><span class="small muted" id="copyMsg" aria-live="polite"></span></div>
     </div>`;
 
   if (canRecord) renderSummaryClips(rec);
-  $("copyBtn").onclick = () => copy(text, $("copyMsg"), $("copyText"));
+  $("copyBtn").onclick = () => copy($("copyText").textContent, $("copyMsg"), $("copyText"));
+  $("exportTx").onchange = async () => {
+    const on = $("exportTx").checked;
+    $("exportTxNote").hidden = !on;
+    $("copyText").textContent = exportText(P, rec, sum, S, on ? { transcripts: await transcriptMap(rec) } : {});
+  };
   $("sumBack").onclick = () => { if (fromHistory) show("setup"); else { renderQ(); show("run"); } };
   if (!fromHistory) $("swap").onclick = () => {
     prefs.examinee = rec.examiner; prefs.examiner = rec.examinee; store.savePrefs(prefs);

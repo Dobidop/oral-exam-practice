@@ -119,8 +119,11 @@ export function summarize(pack, rec) {
   return { perQuestion, lights, criteria, verdict, study, unusedTerms, missingQuestions };
 }
 
-/** Plain-text version for pasting into a chat. */
-export function exportText(pack, rec, sum, S) {
+/**
+ * Plain-text version for pasting into a chat. `transcripts`, when given, maps
+ * question id to [{ label, text }] and adds what the examinee said.
+ */
+export function exportText(pack, rec, sum, S, { transcripts = null } = {}) {
   const word = { ja: S.ja, delvis: S.delvis, nej: S.nej };
   const lines = [S.txHeader(pack.title, rec.setName, rec.examinee, rec.examiner)];
   sum.perQuestion.forEach(({ n, q, a, light }) => {
@@ -140,6 +143,7 @@ export function exportText(pack, rec, sum, S) {
     const rated = pack.criteria.filter((c) => a.criteria[c.id]);
     if (rated.length) lines.push(`   ${S.txCriteria}: ` + rated.map((c) => `${c.short} ${word[a.criteria[c.id]].toLowerCase()}`).join(", "));
     if (a.note) lines.push(`   ${S.txNote}: ${a.note}`);
+    for (const t of transcripts?.get(q.id) ?? []) lines.push(`   ${S.txTranscript}${t.label ? ` (${t.label.toLowerCase()})` : ""}: ${t.text}`);
   });
   if (sum.study.length) {
     lines.push("\n" + S.txStudy);

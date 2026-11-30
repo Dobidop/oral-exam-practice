@@ -166,3 +166,17 @@ header .row{justify-content:space-between;align-items:flex-start}
 .clip{display:grid;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .clip audio{width:100%;height:36px}
 .clip a{color:var(--accent)}
+
+/* Transcription */
+.asrset{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.asrset select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;max-width:100%}
+.tx{display:grid;gap:6px}
+.txbody{display:grid;gap:6px;padding:8px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.txbody h4{margin:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.txbody p{margin:0;line-height:1.5}
+.txphase{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-right:4px}
+.txedit{min-height:120px}
+.errtext{color:var(--red)}
+.spinner{display:inline-block;width:10px;height:10px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}}

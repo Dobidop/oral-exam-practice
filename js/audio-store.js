@@ -41,6 +41,17 @@ export const audioStore = {
 
   put: (clip) => tx("readwrite", (s) => done(s.put(clip))),
 
+  get: (id) => tx("readonly", (s) => done(s.get(id))),
+
+  /** Merge fields into a stored clip (used for transcripts). Returns the updated clip. */
+  update: (id, patch) => tx("readwrite", async (s) => {
+    const clip = await done(s.get(id));
+    if (!clip) return null;
+    Object.assign(clip, patch);
+    await done(s.put(clip));
+    return clip;
+  }),
+
   /** All clips of a round, ordered by question then sequence. */
   forRecord: (recordId) => tx("readonly", async (s) => {
     const clips = await done(s.index("byRecord").getAll(recordId));

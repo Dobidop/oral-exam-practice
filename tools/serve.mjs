@@ -23,7 +23,14 @@ createServer(async (req, res) => {
   if (!file.startsWith(root + sep) || file.startsWith(join(root, "private") + sep)) { res.writeHead(403).end(); return; }
   try {
     const body = await readFile(file);
-    res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream", "cache-control": "no-cache" });
+    res.writeHead(200, {
+      "content-type": types[extname(file)] ?? "application/octet-stream",
+      "cache-control": "no-cache",
+      // Cross-origin isolation lets the speech model use several CPU threads.
+      // The CDN and Hugging Face both send CORS headers, so they still load.
+      "cross-origin-opener-policy": "same-origin",
+      "cross-origin-embedder-policy": "require-corp",
+    });
     res.end(body);
   } catch { res.writeHead(404).end("Not found"); }
 }).listen(port, "127.0.0.1", () => console.log(`Serving on http://localhost:${port}/`));

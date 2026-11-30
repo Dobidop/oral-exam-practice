@@ -87,6 +87,40 @@ after that. The consent is saved with the round.
   closed. Clips are saved when the examiner moves to another question, ends the
   recording to listen, or finishes the round.
 
+## Transcription
+
+Recordings can be transcribed in the browser with Whisper, run by
+[transformers.js](https://huggingface.co/docs/transformers.js) in a Web Worker.
+Audio never leaves the device: the worker only receives decoded samples.
+
+- **Models** ([js/config.js](js/config.js)): for Swedish packs the default is
+  [KB-Whisper](https://huggingface.co/KBLab/kb-whisper-base) from the National
+  Library of Sweden, in the browser-ready versions from `onnx-community`. Tiny,
+  base and small are offered, plus multilingual Whisper base for other
+  languages.
+- **Downloads:** the library comes from jsDelivr and the model from Hugging Face
+  the first time, then both are cached by the browser. KB-Whisper base is about
+  110 MB with WebGPU and 16-bit float support, 206 MB with WebGPU without it,
+  and 182 MB on the CPU. These are the only outside requests the app makes;
+  point `TRANSFORMERS_URL` at your own copy to avoid the CDN.
+- **Hardware:** WebGPU when available, otherwise WebAssembly on the CPU, with
+  an automatic fallback if WebGPU fails. In tests, 31 seconds of Swedish speech
+  took about 6 s on WebGPU and 12 s on the CPU (18 s without the isolation
+  headers below).
+- **Phases:** each transcript is split into answer and follow-up using the
+  phase marks in the recording.
+- **Corrections:** the examiner can correct a transcript. The model's text is
+  kept and can be restored.
+- **Export:** the summary's text export can include transcripts. This is off by
+  default, because the transcript is the examinee's own words.
+- Known Whisper habits are filtered: phantom subtitle credits on silence
+  ("Textning.nu", "Tack för att ni tittade") and the same sentence looping.
+
+`tools/serve.mjs` sends `Cross-Origin-Opener-Policy` and
+`Cross-Origin-Embedder-Policy` headers, which let the CPU path use several
+threads. Servers without them (`python -m http.server`, GitHub Pages) still
+work, single-threaded.
+
 ## What must never be committed
 
 This repo is meant to be public. Only the group's own questions, page
@@ -111,5 +145,9 @@ npm run validate      # validate all bundled packs
 | `js/store.js` | `localStorage`, namespaced per pack |
 | `js/recorder.js` | Microphone recording that follows the clock, with phase marks |
 | `js/audio-store.js` | Recorded clips in IndexedDB |
+| `js/transcriber.js` | Decodes clips to 16 kHz and queues them for the worker |
+| `js/transcribe-worker.js` | Runs Whisper (transformers.js) off the main thread |
+| `js/transcript.js` | Cleanup and phase splitting of transcripts (pure) |
+| `js/config.js` | Model list, CDN URL and Whisper options |
 | `js/strings.sv.js` | Every UI string. Copy it to add a language |
 | `tools/import-prototype.mjs` | One-off converter from the v3 prototype HTML |
