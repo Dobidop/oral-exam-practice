@@ -168,3 +168,14 @@ test("text export lists gaps and notes", () => {
   assert.match(text, /saknades: /);
   assert.match(text, /anteckning: ingen källa/);
 });
+
+test("durations can be typed as m:ss or as minutes", () => {
+  assert.equal(Clock.parseDuration("2:30"), 150);
+  assert.equal(Clock.parseDuration(" 1:05 "), 65);
+  assert.equal(Clock.parseDuration("3"), 180);
+  assert.equal(Clock.parseDuration("2,5"), 150);
+  assert.equal(Clock.parseDuration("2.5"), 150);
+  assert.equal(Clock.parseDuration("0"), null);
+  assert.equal(Clock.parseDuration("2:75"), null);
+  assert.equal(Clock.parseDuration("abc"), null);
+});

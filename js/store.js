@@ -24,6 +24,10 @@ export const store = {
   loadHistory: (packId) => get(key(packId, "history"), []),
   saveHistory: (packId, h) => set(key(packId, "history"), h),
 
+  // Timing overrides per pack: { phases: { [phaseId]: seconds }, minutes }
+  loadTiming: (packId) => get(key(packId, "timing"), null),
+  saveTiming: (packId, t) => (t ? set(key(packId, "timing"), t) : (localStorage.removeItem(key(packId, "timing")), true)),
+
   // Names last typed on this device, and small settings
   loadPrefs: () => get(key("prefs"), { examinee: "", examiner: "", beep: true }),
   savePrefs: (p) => set(key("prefs"), p),

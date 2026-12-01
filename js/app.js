@@ -69,6 +69,8 @@ async function openPack(ref) {
 
   P = indexPack(raw);
   P.warnings = v.warnings;
+  P.examPack = P.exam;   // the pack's own timing; P.exam may carry this device's overrides
+  applyTiming();
   packRef = ref;
   store.saveLastPack(ref);
   history = store.loadHistory(P.id);
@@ -201,6 +203,15 @@ function buildSetup() {
       <span class="muted">${S.asrNote}</span>` : `<span class="muted">${S.asrUnsupported}</span>`}
     </div>` : ""}
     ${canTranscribe ? `<div id="aiSettings"></div>` : ""}
+    <details class="timing small" id="timing"${store.loadTiming(P.id) ? " open" : ""}>
+      <summary><b>${S.timingHeading}</b> <span class="muted">${esc(timingSummary())}</span></summary>
+      <div class="timinggrid">
+        ${P.examPack.phases.map((ph) => `<label>${esc(ph.label)}<input type="text" inputmode="decimal" data-phase="${esc(ph.id)}" value="${Clock.fmt(P.exam.phases.find((x) => x.id === ph.id).seconds)}" placeholder="m:ss"><span class="muted">${S.timingCourse(Clock.fmt(ph.seconds))}</span></label>`).join("")}
+        <label>${S.timingTotal}<input type="text" inputmode="decimal" id="timingTotal" value="${P.exam.minutesPerExaminee}"><span class="muted">${S.timingCourse(P.examPack.minutesPerExaminee)}</span></label>
+      </div>
+      <p class="muted">${S.timingNoteDevice} <span id="timingMsg" class="errtext" aria-live="polite"></span></p>
+      <button type="button" class="small" id="timingReset"${store.loadTiming(P.id) ? "" : " hidden"}>${S.timingReset}</button>
+    </details>
     <div class="consent" id="consent" hidden role="dialog" aria-labelledby="consentH">
       <h3 id="consentH">${S.consentHeading}</h3>
       <p id="consentText"></p>
@@ -225,6 +236,22 @@ function buildSetup() {
     $("asrModel").onchange = () => { prefs.asrModel = $("asrModel").value; store.savePrefs(prefs); };
     $("asrMode").onchange = () => { prefs.asrMode = $("asrMode").value; store.savePrefs(prefs); };
   }
+  const saveTiming = () => {
+    const phases = {};
+    for (const el of $("timing").querySelectorAll("[data-phase]")) {
+      const sec = Clock.parseDuration(el.value);
+      if (!sec || sec < 10 || sec > 3600) { $("timingMsg").textContent = S.timingInvalid; return; }
+      phases[el.dataset.phase] = sec;
+    }
+    const minutes = Number(String($("timingTotal").value).replace(",", "."));
+    if (!(minutes >= 1 && minutes <= 240)) { $("timingMsg").textContent = S.timingInvalid; return; }
+    const same = P.examPack.phases.every((p) => phases[p.id] === p.seconds) && minutes === P.examPack.minutesPerExaminee;
+    store.saveTiming(P.id, same ? null : { phases, minutes });
+    applyTiming(); buildSetup(); renderSetup(); $("timing").open = true;
+    if (session && !session.done) renderClock();
+  };
+  $("timing").querySelectorAll("input").forEach((el) => { el.onchange = saveTiming; });
+  $("timingReset").onclick = () => { store.saveTiming(P.id, null); applyTiming(); buildSetup(); renderSetup(); };
   $("swapNames").onclick = () => { [$("nameEx").value, $("nameExr").value] = [$("nameExr").value, $("nameEx").value]; savePrefs(); };
 
   const begin = async (recording) => {
@@ -232,6 +259,7 @@ function buildSetup() {
     if (session && !session.done) await audioStore.deleteRecord(session.record.id).catch(() => {});
     session = { record: newRecord(P, selSet, prefs.examinee, prefs.examiner), qi: 0, clock: Clock.newClock(), done: false };
     session.record.recording = recording ? { consentAt: new Date().toISOString(), stopped: false } : null;
+    session.record.timing = { phases: Object.fromEntries(P.exam.phases.map((p) => [p.id, p.seconds])), minutes: P.exam.minutesPerExaminee };
     // The recording consent covered live AI follow-ups too, when they were mentioned
     if (recording && liveAiNeedsMention()) grantConsent(session.record);
     $("consent").hidden = true; $("startRow").hidden = false;
@@ -256,6 +284,23 @@ function buildSetup() {
   $("consentNo").onclick = () => begin(false);
   $("consentCancel").onclick = () => { $("consent").hidden = true; $("startRow").hidden = false; };
   $("resumeBtn").onclick = () => { renderQ(); show("run"); };
+}
+
+/** Apply this device's timing overrides for the pack, if any. */
+function applyTiming() {
+  const o = store.loadTiming(P.id);
+  const base = P.examPack;
+  P.exam = {
+    ...base,
+    phases: base.phases.map((ph) => ({ ...ph, seconds: o?.phases?.[ph.id] ?? ph.seconds })),
+    minutesPerExaminee: o?.minutes ?? base.minutesPerExaminee,
+  };
+}
+
+/** "Svar 2:30 · Följdfråga 1:00 · 15 min" */
+function timingSummary() {
+  return [...P.exam.phases.map((p) => `${p.label} ${Clock.fmt(p.seconds)}`), `${P.exam.minutesPerExaminee} min`].join(" · ") +
+    (store.loadTiming(P.id) ? ` · ${S.timingChanged}` : "");
 }
 
 /** Live follow-ups will send transcripts to a non-local host during the round. */
@@ -439,11 +484,13 @@ function buildRun() {
     <div class="panel probes" style="margin-top:14px" id="probePanel" hidden>
       <div class="row" style="justify-content:space-between">
         <h3>${S.probeHeading}</h3>
-        <button class="small" id="probeNow">${S.probeNow}</button>
+        <div class="row"><label class="row small muted" style="gap:6px"><input type="checkbox" id="probeChime"> ${S.probeChime}</label>
+        <button class="small" id="probeNow">${S.probeNow}</button></div>
       </div>
       <p class="small muted" id="probeStatus" aria-live="polite"></p>
       <div class="consent" id="probeConsent" hidden></div>
       <div id="probeList"></div>
+      <p class="small muted" id="probeVoice" hidden>${S.noVoiceHelp}</p>
     </div>
     <div class="panel" style="margin-top:14px" id="clipsPanel" hidden>
       <h3>${S.clipsHeading}</h3>
@@ -517,6 +564,8 @@ function buildRun() {
   };
   $("spkBtn").onclick = (e) => { if (e.detail === 0) spkSet(!spkOn()); };  // keyboard
   $("probeNow").onclick = () => runProbe(true);
+  $("probeChime").checked = prefs.probeChime !== false;
+  $("probeChime").onchange = () => { prefs.probeChime = $("probeChime").checked; store.savePrefs(prefs); };
   $("aiEval").onclick = () => evaluateCurrent();
   $("recStop").onclick = async () => {
     session.record.recording.stopped = true;
@@ -691,6 +740,19 @@ function beep() {
     o.frequency.value = 880; g.gain.value = 0.15;
     o.connect(g); g.connect(ac.destination);
     o.start(); o.stop(ac.currentTime + 0.25);
+  } catch { /* no audio */ }
+}
+
+/** Two soft rising notes: a follow-up suggestion arrived (different from the phase beep). */
+function chime() {
+  try {
+    audio();
+    [660, 880].forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.12;
+      o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.08, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.26);
+    });
   } catch { /* no audio */ }
 }
 
@@ -1085,7 +1147,7 @@ async function runProbe(manual) {
       a.aiProbes.push({ ...probe, atMs: Math.round(recorder.time?.at(performance.now()) ?? 0), at: new Date().toISOString(), asked: false });
       saveSession();
       st.note = "";
-      if (prefs.beep !== false) beep();
+      if (prefs.probeChime !== false) chime();
     } else st.note = S.probeNone;
   } catch (e) {
     st.note = errText(e);
@@ -1117,18 +1179,39 @@ function renderProbes() {
       <p class="small muted">${esc(p.why)}${p.listenId ? ` · ${esc(listenText(p.listenId))}` : ""} · ${Clock.fmt(Math.floor(p.atMs / 1000))}</p>
       <div class="row"><button class="small" data-say="${idx}">${S.probeSay}</button><button class="small" data-asked="${idx}" aria-pressed="${!!p.asked}">${p.asked ? S.probeAskedYes : S.probeAsked}</button></div></div>`;
   }).join("");
-  $("probeList").querySelectorAll("[data-say]").forEach((b) => b.onclick = () => say(probes[+b.dataset.say].question));
+  const voice = voiceFor(P.language);
+  $("probeList").querySelectorAll("[data-say]").forEach((b) => {
+    if (!voice) { b.disabled = true; b.title = S.noVoice; return; }
+    b.title = voice.name;
+    b.onclick = () => say(probes[+b.dataset.say].question);
+  });
+  $("probeVoice").hidden = !!voice || !probes.length;
   $("probeList").querySelectorAll("[data-asked]").forEach((b) => b.onclick = () => { const p = probes[+b.dataset.asked]; p.asked = !p.asked; saveSession(); renderProbes(); });
 }
 
+/**
+ * A voice for the pack's language. Browsers fall back to an English voice
+ * when asked for a language they lack, which makes Swedish unintelligible,
+ * so we pick a matching voice ourselves or report that there is none.
+ */
+function voiceFor(lang) {
+  if (typeof speechSynthesis === "undefined") return null;
+  const want = String(lang || "sv").toLowerCase().slice(0, 2);
+  const voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(want));
+  // Prefer natural/online voices, then local ones
+  return voices.find((v) => /natural|online|neural/i.test(v.name)) ?? voices.find((v) => v.localService) ?? voices[0] ?? null;
+}
+// Voices load asynchronously; repaint the buttons once they are known
+if (typeof speechSynthesis !== "undefined") speechSynthesis.addEventListener?.("voiceschanged", () => { if (session && !$("run").hidden) renderProbes(); });
+
 /** Read a question aloud with the browser's own voice (useful when practising alone). */
 function say(text) {
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = { sv: "sv-SE", en: "en-GB" }[P.language] ?? P.language ?? "sv-SE";
-    speechSynthesis.speak(u);
-  } catch { /* no speech synthesis */ }
+  const voice = voiceFor(P.language);
+  if (!voice) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang;
+  speechSynthesis.speak(u);
 }
 
 // ---------------------------------------------------------------- AI evaluation in the question view

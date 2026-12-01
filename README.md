@@ -24,6 +24,14 @@ python -m http.server 8080
 Everything is stored in the browser's `localStorage`: the round in progress,
 history, names and packs you open from a file. Nothing is sent anywhere.
 
+## Timing
+
+The pack sets the phases (for 972G03: answer 2:30, follow-up 1:00) and the
+minutes per examinee. Under *Tider* on the start page, each phase and the
+total can be changed for that pack on this device. A time can be typed as
+`2:30` or as minutes (`2,5`). Each round stores the timing it used.
+*Återställ kursens tider* goes back to the pack's own.
+
 ## Course packs
 
 ```
@@ -213,8 +221,14 @@ whether a follow-up is due:
   a gap, an unsourced claim or a term used as a label, without hinting at the
   answer.
 - Suggestions appear in the question view with what prompted them, and can be
-  read aloud (the browser's speech synthesis, useful when practising alone)
-  and marked as asked. They are saved with the round.
+  marked as asked. They are saved with the round.
+- A soft two-note chime announces a new suggestion. It can be switched off in
+  the panel.
+- *Läs upp* reads a suggestion with the browser's speech synthesis, which is
+  useful when practising alone. It uses a voice for the pack's language, and
+  is disabled with instructions when none is installed: browsers otherwise
+  fall back to an English voice. Chrome on Windows uses the system voices;
+  Edge ships Swedish voices of its own.
 - For a cloud endpoint, the recording consent mentions that transcripts go to
   that host during the answer.
 

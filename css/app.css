@@ -223,3 +223,11 @@ header .row{justify-content:space-between;align-items:flex-start}
 .airun{display:grid;gap:8px;padding:8px 0}
 .aicompact{display:grid;gap:4px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px}
 .aicompact p{margin:0}
+
+/* Timing overrides */
+.timing{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.timing summary{cursor:pointer}
+.timing[open] summary{margin-bottom:8px}
+.timinggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;margin-bottom:6px}
+.timinggrid label{display:grid;gap:3px}
+.timinggrid input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%;box-sizing:border-box;font-family:var(--mono)}

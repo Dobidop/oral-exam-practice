@@ -80,3 +80,16 @@ export function fmt(sec) {
   const n = Math.abs(sec);
   return (sec < 0 ? "−" : "") + Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 }
+
+/**
+ * Parse a duration typed by a person: "2:30" (minutes:seconds), or a plain
+ * number of minutes ("3", "2,5", "2.5"). Returns whole seconds, or null.
+ */
+export function parseDuration(text) {
+  const t = String(text ?? "").trim().replace(",", ".");
+  let sec = null;
+  const m = t.match(/^(\d{1,3}):([0-5]?\d)$/);
+  if (m) sec = Number(m[1]) * 60 + Number(m[2]);
+  else if (/^\d+(\.\d+)?$/.test(t)) sec = Math.round(Number(t) * 60);
+  return sec !== null && sec > 0 ? sec : null;
+}

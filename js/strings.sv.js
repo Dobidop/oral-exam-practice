@@ -53,6 +53,13 @@ export default {
   timingNote: (perQ, total, margin) =>
     `Ungefär ${perQ} per fråga, ${total} totalt${margin ? ` plus ${margin} marginal` : ""}. Att säga <i>pass</i> är tillåtet. Det visar var luckan finns och ger rött ljus, inte ett misslyckande.`,
   startRound: "Börja övningen",
+  timingHeading: "Tider",
+  timingTotal: "Minuter per examinand",
+  timingCourse: (v) => `kursens: ${v}`,
+  timingNoteDevice: "Skriv minuter:sekunder (2:30) eller minuter (2,5). Ändrade tider gäller för det här kurspaketet på den här enheten.",
+  timingReset: "Återställ kursens tider",
+  timingChanged: "ändrade",
+  timingInvalid: "Ogiltig tid. Använd t.ex. 2:30 eller 2,5.",
   beepOnPhase: "Pip vid fasbyte",
   resume: (set, q) => `Fortsätt pågående runda (${set}, fråga ${q})`,
 
@@ -320,6 +327,9 @@ export default {
   probeAuto: (left) => `Kontrollerar vid pauser, ${left} ${left === 1 ? "kontroll" : "kontroller"} kvar`,
   probeManualOnly: "Tryck på Föreslå nu för ett förslag",
   probeSay: "Läs upp",
+  probeChime: "Ljud vid nytt förslag",
+  noVoice: "Ingen röst för kursens språk finns i den här webbläsaren",
+  noVoiceHelp: "Uppläsning kräver en svensk röst. I Windows: Inställningar → Tid och språk → Tal → Lägg till röster → Svenska, starta sedan om webbläsaren. Microsoft Edge har svenska röster inbyggda.",
   probeAsked: "Markera som ställd",
   probeAskedYes: "Ställd ✓",
   aiEval: "Bedöm med AI",
