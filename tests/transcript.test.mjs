@@ -39,7 +39,7 @@ test("missing timestamps or marks do not throw", () => {
 test("an examiner's correction wins over the model's text, and has no phases", () => {
   const t = { text: "fel", chunks: [ch("fel", 0)], edited: "rätt" };
   assert.equal(transcriptText(t), "rätt");
-  assert.deepEqual(transcriptParts(t, [{ phase: "answer", atMs: 0 }]), [{ phase: null, text: "rätt" }]);
+  assert.deepEqual(transcriptParts(t, [{ phase: "answer", atMs: 0 }]), [{ phase: null, speaker: "examinee", text: "rätt" }]);
   delete t.edited;
   assert.equal(transcriptText(t), "fel");
 });

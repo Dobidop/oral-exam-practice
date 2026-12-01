@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "excerpts.schema.json",
+  "title": "Course pack: excerpts.json (optional, private)",
+  "description": "Short passages from course literature, keyed by listen-for id. Sent with that question's AI analysis so the model can check claims. Keep each to about a page.",
+  "type": "object",
+  "required": [
+    "excerpts"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "excerpts": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "required": [
+              "text"
+            ],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "page": {
+                "type": "string",
+                "description": "Where the passage is, e.g. s. 88"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

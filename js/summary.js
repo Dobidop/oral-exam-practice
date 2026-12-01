@@ -143,7 +143,10 @@ export function exportText(pack, rec, sum, S, { transcripts = null } = {}) {
     const rated = pack.criteria.filter((c) => a.criteria[c.id]);
     if (rated.length) lines.push(`   ${S.txCriteria}: ` + rated.map((c) => `${c.short} ${word[a.criteria[c.id]].toLowerCase()}`).join(", "));
     if (a.note) lines.push(`   ${S.txNote}: ${a.note}`);
-    for (const t of transcripts?.get(q.id) ?? []) lines.push(`   ${S.txTranscript}${t.label ? ` (${t.label.toLowerCase()})` : ""}: ${t.text}`);
+    for (const t of transcripts?.get(q.id) ?? []) {
+      const tag = [t.label?.toLowerCase(), t.speaker === "examiner" ? S.txExaminerSuffix.replace(/^,\s*/, "") : ""].filter(Boolean).join(", ");
+      lines.push(`   ${S.txTranscript}${tag ? ` (${tag})` : ""}: ${t.text}`);
+    }
   });
   if (sum.study.length) {
     lines.push("\n" + S.txStudy);

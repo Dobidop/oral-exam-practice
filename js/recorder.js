@@ -1,3 +1,5 @@
+import { LiveTap } from "./live-tap.js";
+
 // Microphone recording that follows the exam clock. One clip per question:
 // start when the clock starts, pause and resume with it, mark phase changes,
 // stop when the examiner moves on.
@@ -19,7 +21,7 @@ export const extensionFor = (mime) => (mime.includes("mp4") ? "m4a" : mime.inclu
  * tested without a microphone.
  */
 export class RecordedTime {
-  constructor() { this.ms = 0; this.since = null; this.marks = []; }
+  constructor() { this.ms = 0; this.since = null; this.marks = []; this.speakers = [{ speaker: "examinee", atMs: 0 }]; }
   resume(now) { if (this.since === null) this.since = now; }
   pause(now) { if (this.since !== null) { this.ms += now - this.since; this.since = null; } }
   at(now) { return this.ms + (this.since === null ? 0 : Math.max(0, now - this.since)); }
@@ -29,6 +31,14 @@ export class RecordedTime {
     if (last && last.phase === phase) return;
     if (last && last.atMs === atMs) last.phase = phase;  // two marks at the same moment: keep the newer
     else this.marks.push({ phase, atMs });
+  }
+  /** Who is talking from now on: "examinee" or "examiner". */
+  speaker(speaker, now) {
+    const atMs = this.at(now);
+    const last = this.speakers[this.speakers.length - 1];
+    if (last.speaker === speaker) return;
+    if (last.atMs === atMs) last.speaker = speaker;
+    else this.speakers.push({ speaker, atMs });
   }
 }
 
@@ -40,6 +50,10 @@ export class AnswerRecorder {
     this.time = null;
     this.meta = null;
     this.mimeType = "";
+    this.tap = null;
+    this.speakerNow = "examinee";
+    // Set by the app to receive live speech segments: (segment, meta) => void
+    this.onSegment = null;
   }
 
   static supported() {
@@ -71,14 +85,30 @@ export class AnswerRecorder {
     this.rec.start(1000);
     this.time.resume(now);
     this.time.mark(phase, now);
+    this.speakerNow = "examinee";
+    if (this.onSegment && LiveTap.supported()) {
+      try {
+        this.tap ??= new LiveTap((seg, meta) => this.onSegment(seg, meta));
+        await this.tap.open(this.stream);
+        this.tap.begin(this.meta);
+      } catch (e) { console.warn("live transcription tap failed", e); this.tap = null; }
+    }
+  }
+
+  /** Mark who is speaking and cut the live segment there, so each segment has one speaker. */
+  setSpeaker(speaker, now = performance.now()) {
+    if (!this.rec || this.speakerNow === speaker) return;
+    this.speakerNow = speaker;
+    this.time.speaker(speaker, now);
+    this.tap?.cut();
   }
 
   pause(now = performance.now()) {
-    if (this.rec?.state === "recording") { this.rec.pause(); this.time.pause(now); }
+    if (this.rec?.state === "recording") { this.rec.pause(); this.time.pause(now); this.tap?.pause(); }
   }
 
   resume(now = performance.now()) {
-    if (this.rec?.state === "paused") { this.rec.resume(); this.time.resume(now); }
+    if (this.rec?.state === "paused") { this.rec.resume(); this.time.resume(now); this.tap?.resume(); }
   }
 
   mark(phase, now = performance.now()) { this.time?.mark(phase, now); }
@@ -88,6 +118,7 @@ export class AnswerRecorder {
     const rec = this.rec;
     if (!rec) return null;
     this.time.pause(now);
+    this.tap?.end();
     const stopped = new Promise((resolve) => { rec.onstop = resolve; });
     if (rec.state !== "inactive") rec.stop();
     await stopped;
@@ -95,11 +126,12 @@ export class AnswerRecorder {
     const blob = new Blob(this.chunks, { type: this.mimeType || "audio/webm" });
     this.chunks = [];
     if (!blob.size || this.time.ms < 300) return null;
-    return { ...this.meta, mimeType: blob.type, durationMs: Math.round(this.time.ms), marks: this.time.marks, blob, createdAt: new Date().toISOString() };
+    return { ...this.meta, mimeType: blob.type, durationMs: Math.round(this.time.ms), marks: this.time.marks, speakers: this.time.speakers, blob, createdAt: new Date().toISOString() };
   }
 
   /** Release the microphone. Call when leaving the question view. */
   close() {
+    this.tap?.close(); this.tap = null;
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
   }

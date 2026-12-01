@@ -258,7 +258,8 @@ async function analyze(rec, q, box, transcripts) {
   try {
     const { system, user } = buildPrompt(P, q, parts);
     const out = await chatJSON(cfg, { system, user, schema: buildSchema(P, q), schemaName: "answer_analysis" });
-    const text = parts.map((p) => p.text).join(" ");
+    // Only the examinee's own words count as evidence
+    const text = parts.filter((p) => p.speaker !== "examiner").map((p) => p.text).join(" ");
     rec.ai ??= {};
     rec.ai[q.id] = { result: validateAnalysis(out.json, P, q, text), model: out.model, host: hostOf(cfg.baseUrl), at: new Date().toISOString(), jsonMode: out.jsonMode };
     jobs.delete(key);

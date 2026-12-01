@@ -65,7 +65,10 @@ self.onmessage = async ({ data }) => {
   const { id, type } = data;
   const post = (msg) => self.postMessage({ id, ...msg });
   try {
-    if (type === "transcribe") {
+    if (type === "load") {
+      const { tier } = await load(data.model, (p) => post({ type: "progress", ...p }));
+      post({ type: "result", tier });
+    } else if (type === "transcribe") {
       const { tier } = await load(data.model, (p) => post({ type: "progress", ...p }));
       post({ type: "progress", stage: "transcribe" });
       const t0 = performance.now();

@@ -204,3 +204,10 @@ header .row{justify-content:space-between;align-items:flex-start}
 .aiprobe{padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px}
 .aipeek summary{cursor:pointer;color:var(--accent)}
 .aipeek pre{max-height:320px}
+
+/* Speaker and live transcript */
+.spk.on{background:var(--amber);border-color:var(--amber);color:var(--surface)}
+.spk{touch-action:none;user-select:none}
+.txwho{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--amber);margin-right:4px}
+.byexaminer{color:var(--muted)}
+.txbody.live p{margin:0}

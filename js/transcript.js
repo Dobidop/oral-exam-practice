@@ -35,28 +35,43 @@ export function cleanChunks(chunks) {
   return out;
 }
 
+/** Which mark applies at `sec` seconds. A chunk starting within half a second of a mark belongs to it. */
+function markAt(marks, key, sec) {
+  if (!marks?.length) return null;
+  const ms = [...marks].sort((x, y) => x.atMs - y.atMs);
+  if (sec === null || sec === undefined) return ms[0][key];
+  let v = ms[0][key];
+  for (const m of ms) if (sec * 1000 + 500 >= m.atMs) v = m[key];
+  return v;
+}
+
 /**
- * Group chunks by the phase that was running when each chunk started.
- * `marks` are [{ phase, atMs }] from the recorder, in recorded time.
- * Returns [{ phase, text }] in order, merging neighbours of the same phase.
+ * Group chunks by exam phase and by speaker. `marks` are [{ phase, atMs }],
+ * `speakers` are [{ speaker: "examinee" | "examiner", atMs }], both in the
+ * clip's recorded time. Neighbours with the same phase and speaker merge.
+ * Returns [{ phase, speaker, text }].
  */
-export function splitByPhase(chunks, marks) {
-  const ms = [...(marks ?? [])].sort((a, b) => a.atMs - b.atMs);
-  const phaseAt = (sec) => {
-    if (!ms.length || sec === null || sec === undefined) return ms[0]?.phase ?? null;
-    // A chunk that starts within half a second of a mark belongs to the new phase
-    let p = ms[0].phase;
-    for (const m of ms) if (sec * 1000 + 500 >= m.atMs) p = m.phase;
-    return p;
-  };
+export function splitTranscript(chunks, marks, speakers) {
   const parts = [];
   for (const c of chunks) {
-    const phase = phaseAt(c.start);
+    const phase = markAt(marks, "phase", c.start);
+    const speaker = markAt(speakers, "speaker", c.start) ?? "examinee";
     const last = parts[parts.length - 1];
-    if (last && last.phase === phase) last.text += " " + c.text;
-    else parts.push({ phase, text: c.text });
+    if (last && last.phase === phase && last.speaker === speaker) last.text += " " + c.text;
+    else parts.push({ phase, speaker, text: c.text });
   }
   return parts.map((p) => ({ ...p, text: p.text.replace(/\s+/g, " ").trim() })).filter((p) => p.text);
+}
+
+/** Phases only (kept for callers that do not care about speakers). */
+export function splitByPhase(chunks, marks) {
+  const parts = [];
+  for (const p of splitTranscript(chunks, marks, null)) {
+    const last = parts[parts.length - 1];
+    if (last && last.phase === p.phase) last.text += " " + p.text;
+    else parts.push({ phase: p.phase, text: p.text });
+  }
+  return parts;
 }
 
 /** The text to show and export: the examiner's correction if there is one. */
@@ -67,12 +82,12 @@ export function transcriptText(t) {
 }
 
 /**
- * Text split by phase, as [{ phase, text }]. An edited transcript has no
- * timestamps any more, so it comes back as one part with phase null.
+ * Text split by phase and speaker, as [{ phase, speaker, text }]. An edited
+ * transcript has no timestamps any more, so it comes back as one part.
  */
-export function transcriptParts(t, marks) {
+export function transcriptParts(t, marks, speakers) {
   if (!t) return [];
-  if (typeof t.edited === "string") return t.edited.trim() ? [{ phase: null, text: t.edited.trim() }] : [];
-  if (t.chunks?.length) return splitByPhase(t.chunks, marks);
-  return t.text?.trim() ? [{ phase: null, text: t.text.trim() }] : [];
+  if (typeof t.edited === "string") return t.edited.trim() ? [{ phase: null, speaker: "examinee", text: t.edited.trim() }] : [];
+  if (t.chunks?.length) return splitTranscript(t.chunks, marks, speakers);
+  return t.text?.trim() ? [{ phase: null, speaker: "examinee", text: t.text.trim() }] : [];
 }

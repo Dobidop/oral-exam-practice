@@ -107,8 +107,28 @@ Audio never leaves the device: the worker only receives decoded samples.
   an automatic fallback if WebGPU fails. In tests, 31 seconds of Swedish speech
   took about 6 s on WebGPU and 12 s on the CPU (18 s without the isolation
   headers below).
-- **Phases:** each transcript is split into answer and follow-up using the
-  phase marks in the recording.
+- **When:** while the examinee speaks (the default), when the question is
+  done, or only on click.
+- **Live mode** ([js/segmenter.js](js/segmenter.js),
+  [js/live-tap.js](js/live-tap.js)). An AudioWorklet taps the microphone next
+  to the recorder, and the audio is cut into pieces at pauses:
+  - A piece ends at 0.6 s of silence once it is at least 2.5 s long, and always
+    by 25 s, at the quietest recent moment.
+  - Each piece is transcribed while the examinee keeps talking, so the
+    transcript is ready when the question ends.
+  - Silence never reaches Whisper, which removes most invented text.
+  - The model loads when the round starts, and the clock bar shows whether
+    transcription keeps up.
+  - *Transkribera igen* still runs over the whole recording, which can be
+    slightly more accurate at piece boundaries.
+- **Speed:** every transcript states its speed, for example
+  "18 s för 25 s tal (0,7 × realtid)". Below 1 × real time, live mode keeps up.
+- **Phases and speakers:** each transcript is split into answer and follow-up
+  using the phase marks in the recording.
+- **Speaker button:** the examiner holds *Examinatorn talar* while speaking, or
+  clicks it on and off. That part of the recording is marked as the examiner's
+  and cut into its own piece. The transcript, the export and the AI prompt
+  label it, and the AI never credits the examiner's words to the examinee.
 - **Corrections:** the examiner can correct a transcript. The model's text is
   kept and can be restored.
 - **Export:** the summary's text export can include transcripts. This is off by
@@ -171,6 +191,19 @@ it:
 - Ollama: set `OLLAMA_ORIGINS`.
 - Anthropic: the app sends `anthropic-dangerous-direct-browser-access: true`.
 
+**Source excerpts.** A listen-for point can carry a short passage from its
+source (about a page), so the model can check claims against the book instead
+of only against the point's summary. The passage is sent only with that
+question, capped at 1,800 characters per point and 6,000 per question.
+
+- Put excerpts in an optional `excerpts.json` next to the pack, as
+  listen-for id → text ([schema](schema/excerpts.schema.json)), and add
+  `"excerpts": "excerpts.json"` under `files` in `pack.json`.
+- `packs/*/excerpts*.json` is git-ignored, so book text stays on your machine.
+  A missing file is not an error.
+- An `excerpt` field directly on a listen-for point also works, for example
+  when an LLM generates the questions together with their sources.
+
 **Testing without a model.** `node tools/mock-llm.mjs` starts a fake
 OpenAI-compatible endpoint on `http://localhost:8787/v1`.
 
@@ -200,7 +233,9 @@ npm run validate      # validate all bundled packs
 | `js/audio-store.js` | Recorded clips in IndexedDB |
 | `js/transcriber.js` | Decodes clips to 16 kHz and queues them for the worker |
 | `js/transcribe-worker.js` | Runs Whisper (transformers.js) off the main thread |
-| `js/transcript.js` | Cleanup and phase splitting of transcripts (pure) |
+| `js/transcript.js` | Cleanup, phase and speaker splitting of transcripts (pure) |
+| `js/segmenter.js` | Cuts live audio into speech pieces at pauses (pure) |
+| `js/live-tap.js`, `js/pcm-worklet.js` | Microphone tap for live transcription |
 | `js/config.js` | Model list, CDN URL and Whisper options |
 | `js/llm.js` | LLM providers (OpenAI-compatible, Anthropic) over plain fetch |
 | `js/analysis.js` | Prompt, schema and validation for answer analysis (pure) |

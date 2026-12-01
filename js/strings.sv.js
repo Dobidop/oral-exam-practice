@@ -197,6 +197,21 @@ export default {
   asrModelOption: (label, min, max) => `${label}, nedladdning ca ${min === max ? min : `${min}–${max}`} MB`,
   asrNote: "Transkriberingen sker i webbläsaren. Modellen laddas ner från Hugging Face första gången och sparas sedan i webbläsaren. Ljudet lämnar aldrig enheten.",
   asrAuto: "Transkribera automatiskt när en inspelning sparas",
+  asrWhen: "Transkribera",
+  asrModeLive: "medan examinanden pratar (i delar vid pauser)",
+  asrModeAfter: "när frågan är klar",
+  asrModeManual: "bara när jag klickar",
+  liveHeading: "Transkription hittills",
+  liveLoading: (pct) => `Laddar taligenkänningen … ${pct} %`,
+  liveError: "Taligenkänningen kunde inte laddas",
+  liveQueued: (n) => `Transkriberar: ${n} ${n === 1 ? "del" : "delar"} i kö`,
+  liveKeepingUp: "Transkriberingen hänger med",
+  liveFinishing: (n) => `Transkriberar de sista ${n === 1 ? "delen" : `${n} delarna`} …`,
+  liveFailed: (n) => `${n} ${n === 1 ? "del" : "delar"} kunde inte transkriberas. Transkribera igen för hela inspelningen.`,
+  spkExaminer: "Examinatorn talar",
+  spkHint: "Håll inne medan du pratar, eller klicka för att slå på och av. Det du säger märks som examinatorns.",
+  spkLabel: "Examinator",
+  txExaminerSuffix: ", examinatorn",
   asrUnsupported: "Den här webbläsaren kan inte transkribera.",
   asrRun: "Transkribera",
   asrRunAll: "Transkribera alla",
@@ -208,7 +223,12 @@ export default {
   asrWorking: "Transkriberar …",
   asrFailed: (msg) => `Transkriberingen misslyckades: ${msg}`,
   asrHeadingClip: "Transkription",
-  asrMeta: (model, tier, sec) => `${model} · ${tier === "cpu" ? "processorn" : "grafikkortet"} · ${sec} s`,
+  // "KB-Whisper base · grafikkortet · 12 s för 31 s tal (0,4 × realtid) · i delar under svaret"
+  asrMeta: (model, tier, procSec, audioSec, live) => {
+    const hw = tier === "cpu" ? "processorn" : tier ? "grafikkortet" : "";
+    const speed = audioSec ? `${Math.round(procSec)} s för ${Math.round(audioSec)} s tal (${(procSec / audioSec).toFixed(1).replace(".", ",")} × realtid)` : `${Math.round(procSec)} s`;
+    return [model, hw, speed, live ? "i delar under svaret" : ""].filter(Boolean).join(" · ");
+  },
   asrEdit: "Rätta",
   asrSave: "Spara",
   asrCancel: "Avbryt",

@@ -7,6 +7,9 @@
 
 export const SCHEMA_VERSION = 1;
 const PARTS = ["criteria", "questions", "terms"];
+// Optional parts: loaded when present, silently skipped when not. Excerpts hold
+// short passages from course books, so they usually stay out of the repo.
+const OPTIONAL = ["excerpts"];
 const RATING_LEVEL_ID = /^[A-Za-z0-9_-]+$/;
 
 /** Merge pack.json with its part files into one flat object. */
@@ -30,6 +33,13 @@ export function assemblePack(packJson, partFiles = {}) {
       p[part] = data;
     }
   }
+  for (const part of OPTIONAL) {
+    const file = p.files?.[part];
+    if (p[part] === undefined && file && file in partFiles) {
+      const data = partFiles[file];
+      p[part] = data && typeof data === "object" && part in data ? data[part] : data;
+    }
+  }
   delete p.files;
   delete p.$schema;
   return { pack: p, missing };
@@ -45,8 +55,11 @@ export async function loadPackFromUrl(url, fetchFn = globalThis.fetch) {
   const packJson = await get(url);
   const base = new URL(url, globalThis.location?.href ?? "file:///");
   const files = {};
-  for (const name of Object.values(packJson.files ?? {})) {
-    files[name] = await get(new URL(name, base).href);
+  for (const [part, name] of Object.entries(packJson.files ?? {})) {
+    const href = new URL(name, base).href;
+    if (OPTIONAL.includes(part)) {
+      try { files[name] = await get(href); } catch { /* optional: fine to be absent */ }
+    } else files[name] = await get(href);
   }
   return assemblePack(packJson, files);
 }
@@ -165,6 +178,23 @@ export function validatePack(p) {
     if (s.questions && !qs.length) err(`sets "${s.id}": inga frågor`);
     qs.forEach((qid) => { inSet.add(qid); if (!qIds.has(qid)) err(`sets "${s.id}": frågan "${qid}" finns inte`); });
   });
+
+  // excerpts: inline on a listen-for point, or a map from listen-for id to text
+  const longEx = [];
+  questions.forEach((q) => (q.listenFor ?? []).forEach((l) => {
+    if (l.excerpt !== undefined && typeof l.excerpt !== "string") err(`listenFor "${l.id}": excerpt ska vara text`);
+    else if (l.excerpt?.length > 2000) longEx.push(l.id);
+  }));
+  if (p.excerpts !== undefined) {
+    if (!p.excerpts || typeof p.excerpts !== "object" || Array.isArray(p.excerpts)) err("excerpts ska vara ett objekt: listenFor-id → text");
+    else for (const [id, v] of Object.entries(p.excerpts)) {
+      const text = typeof v === "string" ? v : v?.text;
+      if (typeof text !== "string") err(`excerpts "${id}": text saknas`);
+      else if (!listenIds.has(id)) warn(`excerpts "${id}": det finns ingen sådan lyssna efter-punkt`);
+      else if (text.length > 2000) longEx.push(id);
+    }
+  }
+  if (longEx.length) warn(`${longEx.length} utdrag är längre än 2000 tecken och kortas när de skickas: ${longEx.slice(0, 5).join(", ")}`);
 
   // warnings that help authors but do not block
   const loose = questions.filter((q) => !inSet.has(q.id)).length;

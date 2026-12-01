@@ -44,6 +44,42 @@ export async function decodeTo16k(blob) {
   return out;
 }
 
+/** Run one job in the worker, in queue order. */
+function enqueue(run) {
+  const job = queue.then(run, run);
+  queue = job.catch(() => {});
+  return job;
+}
+function ask(msg, transfer, onProgress) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject, onProgress });
+    getWorker().postMessage({ id, ...msg }, transfer);
+  });
+}
+
+/** Download and load a model ahead of time, so the first live segment does not wait. */
+export function preload(model, onProgress) {
+  return enqueue(() => ask({ type: "load", model }, [], onProgress));
+}
+
+/**
+ * Transcribe 16 kHz mono samples (a live segment). Times in the result are
+ * shifted by `offsetMs` so they sit in the clip's timeline.
+ */
+export function transcribeSamples(samples, { model, language, offsetMs = 0, onProgress } = {}) {
+  return enqueue(async () => {
+    const result = await ask({ type: "transcribe", audio: samples, model, language }, [samples.buffer], onProgress);
+    const off = offsetMs / 1000;
+    const chunks = cleanChunks(result.chunks).map((c) => ({
+      text: c.text,
+      start: c.start === null ? off : c.start + off,
+      end: c.end === null ? null : c.end + off,
+    }));
+    return { chunks, tier: result.tier, ms: result.ms };
+  });
+}
+
 /**
  * Transcribe a clip. Resolves to a transcript object (see transcript.js).
  * `onProgress` gets { stage: "queued" | "decode" | "download" | "transcribe", loaded?, total? }.
@@ -53,11 +89,8 @@ export function transcribe(blob, { model, language, onProgress } = {}) {
   const run = async () => {
     onProgress?.({ stage: "decode" });
     const audio = await decodeTo16k(blob);
-    const id = nextId++;
-    const result = await new Promise((resolve, reject) => {
-      pending.set(id, { resolve, reject, onProgress });
-      getWorker().postMessage({ id, type: "transcribe", audio, model, language }, [audio.buffer]);
-    });
+    const audioMs = Math.round((audio.length / SAMPLE_RATE) * 1000);
+    const result = await ask({ type: "transcribe", audio, model, language }, [audio.buffer], onProgress);
     const chunks = cleanChunks(result.chunks);
     return {
       text: chunks.map((c) => c.text).join(" ").replace(/\s+/g, " ").trim(),
@@ -65,12 +98,11 @@ export function transcribe(blob, { model, language, onProgress } = {}) {
       model,
       tier: result.tier,
       ms: result.ms,
+      audioMs,
       createdAt: new Date().toISOString(),
     };
   };
-  const job = queue.then(run, run);
-  queue = job.catch(() => {});
-  return job;
+  return enqueue(run);
 }
 
 export const transcriptionSupported = () =>

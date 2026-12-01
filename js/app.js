@@ -8,7 +8,7 @@ import { newRecord, emptyAnswer, summarize, exportText, RATINGS } from "./summar
 import { store, mergeHistory } from "./store.js";
 import { AnswerRecorder, extensionFor, fixDuration } from "./recorder.js";
 import { audioStore } from "./audio-store.js";
-import { transcribe, transcriptionSupported } from "./transcriber.js";
+import { transcribe, transcribeSamples, preload, transcriptionSupported } from "./transcriber.js";
 import { transcriptParts, transcriptText } from "./transcript.js";
 import { ASR_MODELS, defaultModel } from "./config.js";
 import { initAi, renderAiSettings, renderAiSummary } from "./ai-ui.js";
@@ -194,7 +194,8 @@ function buildSetup() {
       <b>${S.asrHeading}</b>
       ${canTranscribe ? `<label class="row" style="gap:6px">${S.asrModel}
         <select id="asrModel">${ASR_MODELS.map((m) => `<option value="${m.id}">${esc(S.asrModelOption(m.label, Math.min(...Object.values(m.mb)), Math.max(...Object.values(m.mb))))}</option>`).join("")}</select></label>
-      <label class="row" style="gap:6px"><input type="checkbox" id="asrAuto"> ${S.asrAuto}</label>
+      <label class="row" style="gap:6px">${S.asrWhen}
+        <select id="asrMode"><option value="live">${S.asrModeLive}</option><option value="after">${S.asrModeAfter}</option><option value="manual">${S.asrModeManual}</option></select></label>
       <span class="muted">${S.asrNote}</span>` : `<span class="muted">${S.asrUnsupported}</span>`}
     </div>` : ""}
     ${canTranscribe ? `<div id="aiSettings"></div>` : ""}
@@ -218,9 +219,9 @@ function buildSetup() {
   if (canTranscribe) {
     renderAiSettings($("aiSettings"));
     $("asrModel").value = asrModel();
-    $("asrAuto").checked = !!prefs.asrAuto;
+    $("asrMode").value = asrMode();
     $("asrModel").onchange = () => { prefs.asrModel = $("asrModel").value; store.savePrefs(prefs); };
-    $("asrAuto").onchange = () => { prefs.asrAuto = $("asrAuto").checked; store.savePrefs(prefs); };
+    $("asrMode").onchange = () => { prefs.asrMode = $("asrMode").value; store.savePrefs(prefs); };
   }
   $("swapNames").onclick = () => { [$("nameEx").value, $("nameExr").value] = [$("nameExr").value, $("nameEx").value]; savePrefs(); };
 
@@ -231,6 +232,7 @@ function buildSetup() {
     session.record.recording = recording ? { consentAt: new Date().toISOString(), stopped: false } : null;
     $("consent").hidden = true; $("startRow").hidden = false;
     saveSession(); renderQ(); show("run");
+    if (recording) warmUp();
   };
   $("startBtn").onclick = () => {
     savePrefs();
@@ -401,7 +403,9 @@ function buildRun() {
         <button class="primary" id="playBtn"></button>
         <button id="skipPhase"></button>
         <span class="recind small" id="recInd" hidden aria-live="polite"></span>
+        <button class="small spk" id="spkBtn" hidden aria-pressed="false" title="${S.spkHint}">${S.spkExaminer}</button>
         <button class="small" id="recStop" hidden>${S.recStop}</button>
+        <span class="small muted" id="asrInd" hidden aria-live="polite"></span>
         <span class="muted small" id="qcount"></span>
       </div>
     </div>
@@ -417,6 +421,10 @@ function buildRun() {
       <p class="qtext" id="qtext"></p>
       <div id="followBox"><h3>${S.followupsHeading}</h3><ul class="follow" id="qfollow"></ul></div>
       ${P.generalFollowups.length ? `<div class="genfollow"><h3>${S.generalFollowupsHeading}</h3><ul class="follow small">${P.generalFollowups.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
+    </div>
+    <div class="panel" style="margin-top:14px" id="livePanel" hidden>
+      <h3>${S.liveHeading}</h3>
+      <div class="txbody live" id="liveText"></div>
     </div>
     <div class="panel" style="margin-top:14px" id="clipsPanel" hidden>
       <h3>${S.clipsHeading}</h3>
@@ -469,6 +477,21 @@ function buildRun() {
     recorder.mark(P.exam.phases[c.phase].id);
     renderClock(); saveSession();
   };
+  // Examiner speaking: click to toggle, or hold while talking
+  let spkDown = 0, spkWasOn = false;
+  const spkSet = (on) => {
+    recorder.setSpeaker(on ? "examiner" : "examinee");
+    $("spkBtn").setAttribute("aria-pressed", String(on));
+    $("spkBtn").classList.toggle("on", on);
+  };
+  const spkOn = () => $("spkBtn").getAttribute("aria-pressed") === "true";
+  $("spkBtn").onpointerdown = () => { spkWasOn = spkOn(); spkDown = performance.now(); if (!spkWasOn) spkSet(true); };
+  $("spkBtn").onpointerup = () => {
+    if (spkWasOn) spkSet(false);                                   // second click turns it off
+    else if (performance.now() - spkDown > 500) spkSet(false);     // held: off on release
+    spkDown = 0;
+  };
+  $("spkBtn").onclick = (e) => { if (e.detail === 0) spkSet(!spkOn()); };  // keyboard
   $("recStop").onclick = async () => {
     session.record.recording.stopped = true;
     saveSession();
@@ -658,7 +681,14 @@ async function recStartOrResume() {
     if (recorder.active) recorder.resume();
     else {
       const qid = session.record.questionIds[session.qi];
-      await recorder.begin({ packId: P.id, recordId: session.record.id, questionId: qid }, P.exam.phases[session.clock.phase].id);
+      const meta = { packId: P.id, recordId: session.record.id, questionId: qid };
+      if (canTranscribe && asrMode() === "live") {
+        meta.liveId = `${session.record.id}-${qid}-${Date.now().toString(36)}`;
+        recorder.onSegment = onLiveSegment;
+        currentLiveId = meta.liveId;
+        warmUp();
+      } else { recorder.onSegment = null; currentLiveId = null; }
+      await recorder.begin(meta, P.exam.phases[session.clock.phase].id);
       // The examiner may have paused while the microphone was opening
       if (!Clock.isRunning(session.clock)) recorder.pause();
     }
@@ -681,11 +711,15 @@ async function endClip() {
     clip.seq = same.reduce((m, c) => Math.max(m, c.seq), 0) + 1;
     clip.id = `${clip.recordId}-${clip.questionId}-${clip.seq}`;
     await audioStore.put(clip);
-    if (canTranscribe && prefs.asrAuto) runTranscription(clip.id);
+    clipCache.set(clip.id, clip);
+    const L = clip.liveId && live.get(clip.liveId);
+    if (L) { L.clipId = clip.id; finishLive(L); }
+    else if (canTranscribe && asrMode() === "after") runTranscription(clip.id);
   } catch (e) {
     console.warn("saving recording failed", e);
   }
-  renderRecInd();
+  currentLiveId = null;
+  renderRecInd(); paintLive();
 }
 
 function renderRecInd() {
@@ -697,6 +731,11 @@ function renderRecInd() {
   if (!r) return;
   ind.classList.toggle("live", recorder.recording);
   ind.textContent = r.stopped ? S.recStopped : recorder.recording ? S.recLive : recorder.active ? S.recPaused : S.recOn;
+  const spk = $("spkBtn");
+  spk.hidden = !recActive();
+  spk.disabled = !recorder.recording;
+  if (!recorder.active) { spk.setAttribute("aria-pressed", "false"); spk.classList.remove("on"); }
+  paintAsrInd();
 }
 
 // Object URLs for <audio> elements, per container, so they are freed on re-render
@@ -766,6 +805,94 @@ async function renderSummaryClips(rec) {
 // ---------------------------------------------------------------- transcription
 
 const clipCache = new Map();   // clip id → clip, for re-rendering one transcript at a time
+
+function asrMode() {
+  if (prefs.asrMode) return prefs.asrMode;
+  return prefs.asrAuto ? "after" : "live";   // earlier versions had an on/off switch
+}
+
+// ---- live transcription: segments cut at pauses while the examinee speaks
+const live = new Map();        // liveId → { questionId, segments, pending, clipId, ms, audioMs, tier }
+let currentLiveId = null;
+let warm = { model: null, state: "", pct: 0 };
+
+/** Load the model before the first answer, so live segments are not stuck behind a download. */
+function warmUp() {
+  const model = asrModel();
+  if (!canTranscribe || asrMode() !== "live" || warm.model === model) return;
+  warm = { model, state: "loading", pct: 0 };
+  paintAsrInd();
+  preload(model, (p) => { if (p.stage === "download" && p.total) { warm.pct = Math.floor((p.loaded / p.total) * 100); paintAsrInd(); } })
+    .then(() => { warm.state = "ready"; paintAsrInd(); })
+    .catch((e) => { warm = { model: null, state: "error", pct: 0, error: String(e?.message || e) }; paintAsrInd(); });
+}
+
+function onLiveSegment(seg, meta) {
+  if (!meta?.liveId) return;
+  let L = live.get(meta.liveId);
+  if (!L) { L = { questionId: meta.questionId, segments: [], pending: 0, clipId: null, ms: 0, audioMs: 0, tier: null }; live.set(meta.liveId, L); }
+  const entry = { startMs: seg.startMs, endMs: seg.endMs, status: "queued", chunks: [] };
+  L.segments.push(entry); L.pending++; L.audioMs += seg.endMs - seg.startMs;
+  paintLive(); paintAsrInd();
+  transcribeSamples(seg.samples16k, { model: asrModel(), language: P.language, offsetMs: seg.startMs })
+    .then((r) => { entry.chunks = r.chunks; entry.status = "done"; L.ms += r.ms; L.tier = r.tier; })
+    .catch((e) => { entry.status = "error"; console.warn("live segment failed", e); })
+    .finally(() => { L.pending--; paintLive(); paintAsrInd(); finishLive(L); });
+}
+
+/** Once the clip is saved and every segment is back, store the joined transcript on it. */
+async function finishLive(L) {
+  if (!L.clipId) return;
+  if (L.pending) { paintTx(L.clipId); return; }
+  const segs = [...L.segments].sort((a, b) => a.startMs - b.startMs);
+  const chunks = segs.flatMap((s) => s.chunks);
+  const modelId = asrModel();
+  const t = {
+    text: chunks.map((c) => c.text).join(" ").replace(/\s+/g, " ").trim(),
+    chunks, model: modelId, modelLabel: ASR_MODELS.find((m) => m.id === modelId)?.label ?? modelId,
+    tier: L.tier, ms: L.ms, audioMs: L.audioMs, live: true,
+    segments: segs.length, failedSegments: segs.filter((s) => s.status === "error").length,
+    createdAt: new Date().toISOString(),
+  };
+  try {
+    const updated = await audioStore.update(L.clipId, { transcript: t });
+    if (updated) clipCache.set(L.clipId, updated);
+  } catch (e) { console.warn("saving live transcript failed", e); }
+  paintTx(L.clipId);
+  if (!$("summary").hidden) $("exportTxRow").hidden = false;
+}
+
+function paintAsrInd() {
+  const el = $("asrInd");
+  if (!el) return;
+  const on = canTranscribe && asrMode() === "live" && recActive();
+  el.hidden = !on;
+  if (!on) return;
+  const queued = [...live.values()].reduce((n, L) => n + L.pending, 0);
+  el.textContent = warm.state === "loading" ? S.liveLoading(warm.pct)
+    : warm.state === "error" ? S.liveError
+    : queued ? S.liveQueued(queued) : S.liveKeepingUp;
+}
+
+/** Text so far for the clip being recorded now. */
+function paintLive() {
+  const panel = $("livePanel");
+  if (!panel) return;
+  const L = currentLiveId && live.get(currentLiveId);
+  panel.hidden = !L || !L.segments.length;
+  if (panel.hidden) return;
+  const done = L.segments.filter((s) => s.status === "done").sort((a, b) => a.startMs - b.startMs);
+  const clip = { marks: recorder.time?.marks, speakers: recorder.time?.speakers };
+  const parts = transcriptParts({ chunks: done.flatMap((s) => s.chunks) }, clip.marks, clip.speakers);
+  $("liveText").innerHTML = parts.map(partHtml).join("") + (L.pending ? `<p class="small muted"><span class="spinner" aria-hidden="true"></span> ${S.liveQueued(L.pending)}</p>` : "");
+}
+
+/** One transcript part, with phase and speaker labels. */
+function partHtml(p) {
+  const phase = p.phase && P.exam.phases.length > 1 ? (P.exam.phases.find((x) => x.id === p.phase)?.label ?? "") : "";
+  const who = p.speaker === "examiner" ? S.spkLabel : "";
+  return `<p class="${p.speaker === "examiner" ? "byexaminer" : ""}">${phase ? `<b class="txphase">${esc(phase)}</b> ` : ""}${who ? `<b class="txwho">${who}:</b> ` : ""}${esc(p.text)}</p>`;
+}
 const asrJobs = new Map();     // clip id → { stage, loaded, total, error }
 
 function asrModel() {
@@ -814,6 +941,11 @@ function jobStatus(job) {
 function renderTx(el, clip) {
   if (!el || !clip) return;
   const id = clip.id, job = asrJobs.get(id), t = clip.transcript;
+  const L = clip.liveId && live.get(clip.liveId);
+  if (!t && L && L.pending) {
+    el.innerHTML = `<p class="small muted" role="status"><span class="spinner" aria-hidden="true"></span> ${S.liveFinishing(L.pending)}</p>`;
+    return;
+  }
   if (job && !job.error) {
     el.innerHTML = `<p class="small muted" role="status"><span class="spinner" aria-hidden="true"></span> ${esc(jobStatus(job))}</p>`;
     return;
@@ -824,14 +956,12 @@ function renderTx(el, clip) {
     el.querySelector("[data-run]")?.addEventListener("click", () => runTranscription(id));
     return;
   }
-  const phaseLabel = (pid) => P.exam.phases.find((p) => p.id === pid)?.label ?? "";
-  const parts = transcriptParts(t, clip.marks);
-  const body = parts.length
-    ? parts.map((p) => `<p>${p.phase && P.exam.phases.length > 1 ? `<b class="txphase">${esc(phaseLabel(p.phase))}</b> ` : ""}${esc(p.text)}</p>`).join("")
-    : `<p class="muted">${S.asrEmpty}</p>`;
+  const parts = transcriptParts(t, clip.marks, clip.speakers);
+  const body = parts.length ? parts.map(partHtml).join("") : `<p class="muted">${S.asrEmpty}</p>`;
   const edited = typeof t.edited === "string";
   el.innerHTML = `${err}<div class="txbody"><h4>${S.asrHeadingClip}${edited ? ` <span class="muted small">· ${S.asrEdited}</span>` : ""}</h4>${body}
-    <p class="small muted">${esc(S.asrMeta(t.modelLabel ?? t.model, t.tier, Math.round((t.ms ?? 0) / 1000)))} · ${S.asrCaveat}</p>
+    <p class="small muted">${esc(S.asrMeta(t.modelLabel ?? t.model, t.tier, (t.ms ?? 0) / 1000, (t.audioMs ?? 0) / 1000, !!t.live))} · ${S.asrCaveat}</p>
+    ${t.failedSegments ? `<p class="small errtext">${S.liveFailed(t.failedSegments)}</p>` : ""}
     <div class="row"><button class="small" data-edit>${S.asrEdit}</button>${canTranscribe ? `<button class="small" data-run>${S.asrRedo}</button>` : ""}</div></div>`;
   el.querySelector("[data-run]")?.addEventListener("click", () => runTranscription(id));
   el.querySelector("[data-edit]").onclick = () => {
@@ -853,7 +983,7 @@ function renderTx(el, clip) {
   };
 }
 
-/** Question id → [{ label, text }] for the text export, in recording order. */
+/** Question id → [{ label, speaker, text }] for the export and the AI, in recording order. */
 async function transcriptMap(rec) {
   const clips = (await audioStore.forRecord(rec.id)).sort((a, b) => a.seq - b.seq);
   const phaseLabel = (pid) => P.exam.phases.find((p) => p.id === pid)?.label ?? "";
@@ -861,7 +991,7 @@ async function transcriptMap(rec) {
   for (const c of clips) {
     if (!c.transcript) continue;
     const list = map.get(c.questionId) ?? [];
-    for (const p of transcriptParts(c.transcript, c.marks)) list.push({ label: p.phase ? phaseLabel(p.phase) : "", text: p.text });
+    for (const p of transcriptParts(c.transcript, c.marks, c.speakers)) list.push({ label: p.phase ? phaseLabel(p.phase) : "", speaker: p.speaker, text: p.text });
     map.set(c.questionId, list);
   }
   return map;
