@@ -11,7 +11,9 @@ import { audioStore } from "./audio-store.js";
 import { transcribe, transcribeSamples, preload, transcriptionSupported } from "./transcriber.js";
 import { transcriptParts, transcriptText } from "./transcript.js";
 import { ASR_MODELS, defaultModel } from "./config.js";
-import { initAi, renderAiSettings, renderAiSummary } from "./ai-ui.js";
+import { initAi, renderAiSettings, renderAiSummary, aiConfig, liveProbesOn, needsConsent, grantConsent, askConsent, analyzeQuestion, suggestProbe, errText } from "./ai-ui.js";
+import { fillUnrated, shouldProbe } from "./analysis.js";
+import { isLocalUrl, hostOf } from "./llm.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -230,6 +232,8 @@ function buildSetup() {
     if (session && !session.done) await audioStore.deleteRecord(session.record.id).catch(() => {});
     session = { record: newRecord(P, selSet, prefs.examinee, prefs.examiner), qi: 0, clock: Clock.newClock(), done: false };
     session.record.recording = recording ? { consentAt: new Date().toISOString(), stopped: false } : null;
+    // The recording consent covered live AI follow-ups too, when they were mentioned
+    if (recording && liveAiNeedsMention()) grantConsent(session.record);
     $("consent").hidden = true; $("startRow").hidden = false;
     saveSession(); renderQ(); show("run");
     if (recording) warmUp();
@@ -238,7 +242,7 @@ function buildSetup() {
     savePrefs();
     if (!(canRecord && prefs.record)) return begin(false);
     // Consent first: the examiner asks, and only then is the microphone opened
-    $("consentText").textContent = S.consentText(prefs.examinee);
+    $("consentText").textContent = S.consentText(prefs.examinee) + (liveAiNeedsMention() ? " " + S.consentLiveAi(hostOf(aiConfig().baseUrl)) : "");
     $("consentMsg").textContent = "";
     $("consent").hidden = false; $("startRow").hidden = true;
     $("consentYes").focus();
@@ -252,6 +256,12 @@ function buildSetup() {
   $("consentNo").onclick = () => begin(false);
   $("consentCancel").onclick = () => { $("consent").hidden = true; $("startRow").hidden = false; };
   $("resumeBtn").onclick = () => { renderQ(); show("run"); };
+}
+
+/** Live follow-ups will send transcripts to a non-local host during the round. */
+function liveAiNeedsMention() {
+  const cfg = aiConfig();
+  return canTranscribe && liveProbesOn() && asrMode() === "live" && !!cfg && !isLocalUrl(cfg.baseUrl);
 }
 
 /** "3 inspelningar på den här enheten, 1,2 MB." plus a delete-all button. */
@@ -426,6 +436,15 @@ function buildRun() {
       <h3>${S.liveHeading}</h3>
       <div class="txbody live" id="liveText"></div>
     </div>
+    <div class="panel probes" style="margin-top:14px" id="probePanel" hidden>
+      <div class="row" style="justify-content:space-between">
+        <h3>${S.probeHeading}</h3>
+        <button class="small" id="probeNow">${S.probeNow}</button>
+      </div>
+      <p class="small muted" id="probeStatus" aria-live="polite"></p>
+      <div class="consent" id="probeConsent" hidden></div>
+      <div id="probeList"></div>
+    </div>
     <div class="panel" style="margin-top:14px" id="clipsPanel" hidden>
       <h3>${S.clipsHeading}</h3>
       <p class="small muted">${S.clipsIntro}</p>
@@ -454,6 +473,11 @@ function buildRun() {
         <label class="light g"><input type="radio" name="light" id="lg" value="g"><span class="dot"></span>${S.lightG}</label>
         <label class="light y"><input type="radio" name="light" id="ly" value="y"><span class="dot"></span>${S.lightY}</label>
         <label class="light r"><input type="radio" name="light" id="lr" value="r"><span class="dot"></span>${S.lightR}</label>
+      </div>
+      <div class="airun" id="aiRunBox" hidden>
+        <div class="row"><button id="aiEval">${S.aiEval}</button><span class="small muted" id="aiEvalMsg" aria-live="polite"></span></div>
+        <div class="consent" id="aiRunConsent" hidden></div>
+        <div id="aiRunResult"></div>
       </div>
       <label for="note" class="small muted">${S.noteLabel}</label>
       <textarea id="note" placeholder="${S.notePlaceholder}"></textarea>
@@ -492,6 +516,8 @@ function buildRun() {
     spkDown = 0;
   };
   $("spkBtn").onclick = (e) => { if (e.detail === 0) spkSet(!spkOn()); };  // keyboard
+  $("probeNow").onclick = () => runProbe(true);
+  $("aiEval").onclick = () => evaluateCurrent();
   $("recStop").onclick = async () => {
     session.record.recording.stopped = true;
     saveSession();
@@ -606,6 +632,8 @@ function renderQ() {
   renderClock();
   renderRecInd();
   renderClips();
+  renderProbes();
+  renderAiRun();
 }
 
 function renderLights() {
@@ -837,7 +865,7 @@ function onLiveSegment(seg, meta) {
   transcribeSamples(seg.samples16k, { model: asrModel(), language: P.language, offsetMs: seg.startMs })
     .then((r) => { entry.chunks = r.chunks; entry.status = "done"; L.ms += r.ms; L.tier = r.tier; })
     .catch((e) => { entry.status = "error"; console.warn("live segment failed", e); })
-    .finally(() => { L.pending--; paintLive(); paintAsrInd(); finishLive(L); });
+    .finally(() => { L.pending--; paintLive(); paintAsrInd(); finishLive(L); maybeProbe(meta); });
 }
 
 /** Once the clip is saved and every segment is back, store the joined transcript on it. */
@@ -995,6 +1023,190 @@ async function transcriptMap(rec) {
     map.set(c.questionId, list);
   }
   return map;
+}
+
+// ---------------------------------------------------------------- live AI follow-ups
+
+const probeState = new Map();   // `${recordId}|${qid}` → { checks, lastAt, inFlight, note }
+const curQid = () => session?.record.questionIds[session.qi];
+const pState = (qid) => {
+  const k = `${session.record.id}|${qid}`;
+  if (!probeState.has(k)) probeState.set(k, { checks: 0, lastAt: -Infinity, inFlight: false, note: "" });
+  return probeState.get(k);
+};
+const MAX_PROBES = 3;
+
+/** Transcript of the current question so far: saved clips plus the clip being recorded. */
+async function partsSoFar(qid) {
+  const parts = [...((await transcriptMap(session.record)).get(qid) ?? [])];
+  const L = currentLiveId && live.get(currentLiveId);
+  if (L && L.questionId === qid) {
+    const done = L.segments.filter((x) => x.status === "done").sort((a, b) => a.startMs - b.startMs);
+    const phaseLabel = (pid) => P.exam.phases.find((p) => p.id === pid)?.label ?? "";
+    for (const p of transcriptParts({ chunks: done.flatMap((x) => x.chunks) }, recorder.time?.marks, recorder.time?.speakers)) {
+      parts.push({ label: p.phase ? phaseLabel(p.phase) : "", speaker: p.speaker, text: p.text });
+    }
+  }
+  return parts;
+}
+
+/** Called after each live segment is transcribed: check at a natural pause. */
+function maybeProbe(meta) {
+  if (!liveProbesOn() || !session || session.done || meta?.recordId !== session.record.id || meta.questionId !== curQid()) return;
+  if (needsConsent(session.record)) return;
+  const L = live.get(meta.liveId);
+  const st = pState(meta.questionId);
+  const ok = shouldProbe({
+    speechMs: L?.audioMs ?? 0,
+    sinceLastMs: performance.now() - st.lastAt,
+    checks: st.checks,
+    inFlight: st.inFlight,
+    speaker: recorder.speakerNow,
+    recording: recorder.recording,
+  }, { maxChecks: MAX_PROBES });
+  if (ok) runProbe(false);
+}
+
+async function runProbe(manual) {
+  const qid = curQid();
+  if (!qid || !aiConfig()) return;
+  const st = pState(qid);
+  if (st.inFlight) return;
+  if (manual && !(await askConsent(session.record, $("probeConsent")))) return;
+  const q = P.byQ.get(qid), a = session.record.answers[qid];
+  const parts = await partsSoFar(qid);
+  if (!parts.some((p) => p.speaker !== "examiner")) { st.note = S.probeNoSpeech; renderProbes(); return; }
+  st.inFlight = true; st.checks++; st.lastAt = performance.now(); st.note = S.probeThinking;
+  renderProbes();
+  try {
+    a.aiProbes ??= [];
+    const { probe } = await suggestProbe(q, parts, a.aiProbes.map((p) => p.question));
+    if (probe) {
+      a.aiProbes.push({ ...probe, atMs: Math.round(recorder.time?.at(performance.now()) ?? 0), at: new Date().toISOString(), asked: false });
+      saveSession();
+      st.note = "";
+      if (prefs.beep !== false) beep();
+    } else st.note = S.probeNone;
+  } catch (e) {
+    st.note = errText(e);
+  }
+  st.inFlight = false;
+  if (curQid() === qid) renderProbes();
+}
+
+function renderProbes() {
+  const panel = $("probePanel");
+  if (!panel || !session) return;
+  const qid = curQid(), a = session.record.answers[qid];
+  const probes = a.aiProbes ?? [];
+  const on = canTranscribe && !!aiConfig() && (liveProbesOn() || probes.length);
+  panel.hidden = !on;
+  if (!on) return;
+  const st = pState(qid);
+  const left = Math.max(0, MAX_PROBES - st.checks);
+  $("probeStatus").innerHTML = [
+    st.inFlight ? `<span class="spinner" aria-hidden="true"></span> ${esc(st.note)}` : esc(st.note),
+    liveProbesOn() && recActive() && asrMode() === "live" ? S.probeAuto(left) : S.probeManualOnly,
+  ].filter(Boolean).join(" · ");
+  $("probeNow").disabled = st.inFlight;
+  const listenText = (id) => P.byQ.get(qid).listenFor.find((l) => l.id === id)?.text ?? "";
+  $("probeList").innerHTML = probes.slice().reverse().map((p, i) => {
+    const idx = probes.length - 1 - i;
+    return `<div class="probe${i === 0 ? " latest" : ""}${p.asked ? " asked" : ""}">
+      <p class="probeq">${esc(p.question)}</p>
+      <p class="small muted">${esc(p.why)}${p.listenId ? ` · ${esc(listenText(p.listenId))}` : ""} · ${Clock.fmt(Math.floor(p.atMs / 1000))}</p>
+      <div class="row"><button class="small" data-say="${idx}">${S.probeSay}</button><button class="small" data-asked="${idx}" aria-pressed="${!!p.asked}">${p.asked ? S.probeAskedYes : S.probeAsked}</button></div></div>`;
+  }).join("");
+  $("probeList").querySelectorAll("[data-say]").forEach((b) => b.onclick = () => say(probes[+b.dataset.say].question));
+  $("probeList").querySelectorAll("[data-asked]").forEach((b) => b.onclick = () => { const p = probes[+b.dataset.asked]; p.asked = !p.asked; saveSession(); renderProbes(); });
+}
+
+/** Read a question aloud with the browser's own voice (useful when practising alone). */
+function say(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = { sv: "sv-SE", en: "en-GB" }[P.language] ?? P.language ?? "sv-SE";
+    speechSynthesis.speak(u);
+  } catch { /* no speech synthesis */ }
+}
+
+// ---------------------------------------------------------------- AI evaluation in the question view
+
+let aiEvalBusy = false;
+
+function renderAiRun() {
+  const box = $("aiRunBox");
+  if (!box || !session) return;
+  const qid = curQid();
+  const res = session.record.ai?.[qid];
+  box.hidden = !(canTranscribe && aiConfig() && session.record.recording) && !res;
+  $("aiEval").disabled = aiEvalBusy;
+  $("aiEval").textContent = res ? S.aiEvalAgain : S.aiEval;
+  if (!aiEvalBusy) $("aiEvalMsg").textContent = "";
+  $("aiRunResult").innerHTML = res ? aiRunHtml(res, qid) : "";
+  $("aiRunResult").querySelector("[data-light]")?.addEventListener("click", () => {
+    session.record.answers[qid].light = res.result.light; saveSession(); renderQ();
+  });
+}
+
+function aiRunHtml(res, qid) {
+  const r = res.result, a = session.record.answers[qid];
+  const q = P.byQ.get(qid);
+  const light = a.pass ? "r" : a.light;
+  const listenText = (id) => q.listenFor.find((l) => l.id === id)?.text ?? "";
+  return `<div class="aicompact">
+    ${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
+    ${r.light ? `<p class="small">${S.aiSuggestedLight}: <span class="pill ${r.light}">${S.lightName[r.light]}</span>${light ? ` <span class="muted">(${S.aiExaminerLight}: ${S.lightName[light]})</span>` : ` <button class="small" data-light>${S.aiUseLight}</button>`}</p>` : ""}
+    ${r.gaps.length ? `<p class="small"><b>${S.aiGaps}:</b> ${r.gaps.map((g) => esc(g.text) + (g.listenId ? ` <span class="muted">(${esc(listenText(g.listenId))})</span>` : "")).join("; ")}</p>` : ""}
+    ${r.errors.length ? `<p class="small"><b>${S.aiErrors}:</b> ${r.errors.map((e) => `”${esc(e.quote)}”${e.quoteFound ? "" : " ⚠"}: ${esc(e.issue)}`).join("; ")}</p>` : ""}
+    ${r.probe ? `<p class="small"><b>${S.aiProbe}:</b> ${esc(r.probe)}</p>` : ""}
+    <p class="small muted">${S.aiEvalNote} ${esc(res.model)} · ${esc(res.host)}</p></div>`;
+}
+
+/** Wait until every clip of the question has a transcript (live pieces may still be running). */
+async function transcriptsReady(qid) {
+  const clips = (await audioStore.forRecord(session.record.id)).filter((c) => c.questionId === qid);
+  for (const c of clips) {
+    if (c.transcript) continue;
+    // Live pieces finish on their own; otherwise start (or join) a whole-clip transcription
+    if (!(c.liveId && live.has(c.liveId))) runTranscription(c.id);
+    for (let i = 0; i < 480; i++) {
+      const cur = await audioStore.get(c.id);
+      if (!cur || cur.transcript) break;
+      if (asrJobs.get(c.id)?.error) throw new Error(asrJobs.get(c.id).error);
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+}
+
+async function evaluateCurrent() {
+  if (aiEvalBusy || !aiConfig()) return;
+  const rec = session.record, qid = curQid();
+  if (!(await askConsent(rec, $("aiRunConsent")))) return;
+  aiEvalBusy = true; $("aiEval").disabled = true;
+  const msg = (t) => { $("aiEvalMsg").innerHTML = t ? `<span class="spinner" aria-hidden="true"></span> ${esc(t)}` : ""; };
+  try {
+    if (recorder.active) {
+      msg(S.aiEvalStopping);
+      if (Clock.isRunning(session.clock)) { Clock.pause(session.clock, Date.now()); releaseWake(); }
+      await endClip();
+      renderClock(); renderClips();
+    }
+    msg(S.aiEvalTranscribing);
+    await transcriptsReady(qid);
+    const parts = (await transcriptMap(rec)).get(qid) ?? [];
+    if (!parts.some((p) => p.speaker !== "examiner")) throw new Error(S.aiEvalNoSpeech);
+    msg(S.aiWorking);
+    const res = await analyzeQuestion(rec, P.byQ.get(qid), parts);
+    const n = fillUnrated(rec.answers[qid], res.result);
+    saveSession();
+    aiEvalBusy = false;
+    if (curQid() === qid) { renderQ(); $("aiEvalMsg").textContent = S.aiFilled(n); }
+  } catch (e) {
+    aiEvalBusy = false;
+    if (curQid() === qid) { renderAiRun(); $("aiEvalMsg").textContent = errText(e); }
+  }
 }
 
 // ---------------------------------------------------------------- summary

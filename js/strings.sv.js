@@ -307,6 +307,27 @@ export default {
   aiUseLight: "Använd förslaget som trafikljus",
   aiMeta: (model, host, when) => `${model} · ${host} · ${when}`,
   aiPeek: "Visa vad som skickas",
+
+  // AI in the question view
+  aiLiveOpt: "Föreslå följdfrågor medan examinanden svarar",
+  aiLiveNote: "Vid naturliga pauser läser modellen svaret hittills och föreslår ibland en följdfråga till examinatorn. Högst 3 kontroller per fråga, minst 25 sekunder mellan dem. Kräver att inspelningen transkriberas medan examinanden pratar.",
+  consentLiveAi: (host) => `Under svaret skickas transkriptionen också till ${host}, för förslag på följdfrågor. Namn skickas inte.`,
+  probeHeading: "AI-förslag på följdfråga",
+  probeNow: "Föreslå nu",
+  probeNoSpeech: "Inget transkriberat tal än.",
+  probeThinking: "Läser svaret …",
+  probeNone: "Ingen följdfråga behövs just nu.",
+  probeAuto: (left) => `Kontrollerar vid pauser, ${left} ${left === 1 ? "kontroll" : "kontroller"} kvar`,
+  probeManualOnly: "Tryck på Föreslå nu för ett förslag",
+  probeSay: "Läs upp",
+  probeAsked: "Markera som ställd",
+  probeAskedYes: "Ställd ✓",
+  aiEval: "Bedöm med AI",
+  aiEvalAgain: "Bedöm med AI igen",
+  aiEvalStopping: "Avslutar inspelningen …",
+  aiEvalTranscribing: "Väntar på transkriptionen …",
+  aiEvalNoSpeech: "Inget tal från examinanden hittades i inspelningen.",
+  aiEvalNote: "AI:ns förslag fyller bara i det examinatorn lämnat tomt.",
   aiPeekSize: (chars, tokens) => `${chars} tecken, ungefär ${tokens} tokens. Utöver detta skickas svarsformatet (ett JSON-schema).`,
 
   // Errors

@@ -191,6 +191,36 @@ it:
 - Ollama: set `OLLAMA_ORIGINS`.
 - Anthropic: the app sends `anthropic-dangerous-direct-browser-access: true`.
 
+**In the question view.** *Bedöm med AI* sits next to the traffic light:
+
+1. It ends the recording.
+2. It waits for the transcript.
+3. It analyses the answer and fills in the listen-for points, criteria and
+   terms the examiner left empty.
+
+The examiner's own ratings stay, and the suggested light is offered with a
+button rather than set. The summary's AI section shows the same result.
+
+**Live follow-ups** (opt-in: *Föreslå följdfrågor medan examinanden svarar*).
+In live transcription mode, the app checks after each transcribed piece
+whether a follow-up is due:
+
+- A check needs at least 20 s of speech, 25 s since the last check, and the
+  examinee to be the one speaking.
+- There are at most 3 checks per question; *Föreslå nu* asks at once.
+- Each check sends the transcript so far and the suggestions already made.
+- The model is told that most pauses need no question, and to ask only about
+  a gap, an unsourced claim or a term used as a label, without hinting at the
+  answer.
+- Suggestions appear in the question view with what prompted them, and can be
+  read aloud (the browser's speech synthesis, useful when practising alone)
+  and marked as asked. They are saved with the round.
+- For a cloud endpoint, the recording consent mentions that transcripts go to
+  that host during the answer.
+
+Each check costs about as much as one analysis: roughly 1 US cent on Claude
+Sonnet, so at most about 3 cents per question.
+
 **Source excerpts.** A listen-for point can carry a short passage from its
 source (about a page), so the model can check claims against the book instead
 of only against the point's summary. The passage is sent only with that

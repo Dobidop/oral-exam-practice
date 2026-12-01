@@ -4,7 +4,7 @@
 // examiner's own ratings.
 
 import { PRESETS, chatJSON, listModels, isLocalUrl, hostOf, LlmError } from "./llm.js";
-import { buildPrompt, buildSchema, validateAnalysis, fillUnrated } from "./analysis.js";
+import { buildPrompt, buildSchema, validateAnalysis, fillUnrated, buildProbePrompt, buildProbeSchema, validateProbe } from "./analysis.js";
 import { store } from "./store.js";
 
 let ctx = null;              // helpers from app.js
@@ -30,8 +30,12 @@ function loadCfg() {
     provider: saved?.provider ?? preset.provider,
     baseUrl: saved?.baseUrl ?? preset.baseUrl,
     model: saved?.model ?? preset.model,
+    liveProbes: !!saved?.liveProbes,
   };
 }
+
+/** Live follow-up suggestions are on and an endpoint is configured. */
+export const liveProbesOn = () => !!aiConfig()?.liveProbes;
 
 /** The settings plus key, or null when something required is missing. */
 export function aiConfig() {
@@ -40,7 +44,7 @@ export function aiConfig() {
   return { ...c, apiKey: store.loadAiKey() };
 }
 
-function errText(e) {
+export function errText(e) {
   const { S } = ctx;
   if (e instanceof LlmError) {
     const base = S.aiErr[e.kind] ?? S.aiErr.request;
@@ -64,7 +68,9 @@ export function renderAiSettings(el) {
         <label class="wide">${S.aiModel}<span class="row" style="gap:6px;flex-wrap:nowrap"><input type="text" id="aiModel" list="aiModels" spellcheck="false" autocomplete="off"><button type="button" class="small" id="aiList">${S.aiFetchModels}</button></span><datalist id="aiModels"></datalist></label>
         <label class="wide">${S.aiKey}<input type="password" id="aiKeyIn" autocomplete="off" placeholder="${S.aiKeyPlaceholder}"></label>
         <label class="row wide" style="gap:6px"><input type="checkbox" id="aiRemember"> ${S.aiRemember}</label>
+        <label class="row wide" style="gap:6px"><input type="checkbox" id="aiLive"> ${S.aiLiveOpt}</label>
       </div>
+      <p class="small muted">${S.aiLiveNote}</p>
       <p class="small muted">${S.aiKeyNote}</p>
       <p class="small" id="aiWhere"></p>
       <div class="row"><button type="button" id="aiTest">${S.aiTest}</button><span class="small" id="aiMsg" aria-live="polite"></span></div>
@@ -74,9 +80,10 @@ export function renderAiSettings(el) {
   $("aiBase").value = c.baseUrl; $("aiModel").value = c.model;
   $("aiKeyIn").value = store.loadAiKey();
   $("aiRemember").checked = store.aiKeyRemembered();
+  $("aiLive").checked = c.liveProbes;
 
   const save = () => {
-    store.saveAi({ v: 2, preset: $("aiPreset").value, provider: $("aiProvider").value, baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim() });
+    store.saveAi({ v: 2, preset: $("aiPreset").value, provider: $("aiProvider").value, baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim(), liveProbes: $("aiLive").checked });
     store.saveAiKey($("aiKeyIn").value.trim(), $("aiRemember").checked);
     const base = $("aiBase").value.trim();
     $("aiWhere").textContent = !base ? "" : isLocalUrl(base) ? S.aiLocalNote : S.aiCloudNote(hostOf(base));
@@ -91,7 +98,7 @@ export function renderAiSettings(el) {
     $("aiModels").innerHTML = "";
     save();
   };
-  for (const id of ["aiProvider", "aiBase", "aiModel", "aiKeyIn", "aiRemember"]) $(id).onchange = save;
+  for (const id of ["aiProvider", "aiBase", "aiModel", "aiKeyIn", "aiRemember", "aiLive"]) $(id).onchange = save;
   $("aiBase").oninput = $("aiModel").oninput = $("aiKeyIn").oninput = save;
   save();
 
@@ -226,26 +233,68 @@ function renderResult(rec, q, res) {
     <div class="row">${unfilled ? `<button class="small primary" data-fill>${S.aiFill}</button>` : ""}<button class="small" data-again>${S.aiReanalyze}</button></div>`;
 }
 
-/** Cloud endpoints need the examinee's yes once per round; local ones do not. */
-function withConsent(rec, box, action) {
-  const { S } = ctx;
+/** True when sending this round's transcripts needs the examinee's yes first. */
+export function needsConsent(rec) {
   const cfg = aiConfig();
-  if (!cfg) return;
-  const host = hostOf(cfg.baseUrl);
-  if (isLocalUrl(cfg.baseUrl) || rec.aiConsent?.host === host) return action();
-  const panel = box.querySelector("[data-consent]");
-  panel.innerHTML = `<h3>${S.aiConsentHeading}</h3><p>${ctx.esc(S.aiConsentText(rec.examinee, host))}</p>
-    <div class="row"><button class="primary" data-yes>${S.aiConsentYes}</button><button data-no>${S.aiConsentNo}</button></div>`;
-  panel.hidden = false;
-  panel.scrollIntoView({ block: "nearest" });
-  panel.querySelector("[data-yes]").onclick = () => {
-    rec.aiConsent = { host, at: new Date().toISOString() };
-    ctx.persist(rec);
-    panel.hidden = true;
-    action();
-  };
-  panel.querySelector("[data-no]").onclick = () => { panel.hidden = true; };
+  return !!cfg && !isLocalUrl(cfg.baseUrl) && rec.aiConsent?.host !== hostOf(cfg.baseUrl);
 }
+
+/** Record consent for the configured host on this round. */
+export function grantConsent(rec) {
+  const cfg = aiConfig();
+  if (cfg) rec.aiConsent = { host: hostOf(cfg.baseUrl), at: new Date().toISOString() };
+}
+
+/**
+ * Ask for consent in `panel` (an element that can be shown). Resolves true
+ * when the examiner confirms, or at once when no consent is needed.
+ */
+export function askConsent(rec, panel) {
+  const { S } = ctx;
+  if (!aiConfig()) return Promise.resolve(false);
+  if (!needsConsent(rec)) return Promise.resolve(true);
+  const host = hostOf(aiConfig().baseUrl);
+  return new Promise((resolve) => {
+    panel.innerHTML = `<h3>${S.aiConsentHeading}</h3><p>${ctx.esc(S.aiConsentText(rec.examinee, host))}</p>
+      <div class="row"><button class="primary" data-yes>${S.aiConsentYes}</button><button data-no>${S.aiConsentNo}</button></div>`;
+    panel.hidden = false;
+    panel.scrollIntoView({ block: "nearest" });
+    panel.querySelector("[data-yes]").onclick = () => { grantConsent(rec); ctx.persist(rec); panel.hidden = true; resolve(true); };
+    panel.querySelector("[data-no]").onclick = () => { panel.hidden = true; resolve(false); };
+  });
+}
+
+async function withConsent(rec, box, action) {
+  if (await askConsent(rec, box.querySelector("[data-consent]"))) action();
+}
+
+/**
+ * Analyse one question's answer and store the result on the round. `parts` is
+ * the transcript as [{ label, speaker, text }]. Throws LlmError on failure.
+ */
+export async function analyzeQuestion(rec, q, parts) {
+  const cfg = aiConfig();
+  const P = ctx.pack();
+  const { system, user } = buildPrompt(P, q, parts);
+  const out = await chatJSON(cfg, { system, user, schema: buildSchema(P, q), schemaName: "answer_analysis" });
+  // Only the examinee's own words count as evidence
+  const text = parts.filter((p) => p.speaker !== "examiner").map((p) => p.text).join(" ");
+  rec.ai ??= {};
+  rec.ai[q.id] = { result: validateAnalysis(out.json, P, q, text), model: out.model, host: hostOf(cfg.baseUrl), at: new Date().toISOString(), jsonMode: out.jsonMode };
+  ctx.persist(rec);
+  return rec.ai[q.id];
+}
+
+/** Mid-answer check. Resolves to { question, why, listenId } or null. */
+export async function suggestProbe(q, parts, previous) {
+  const cfg = aiConfig();
+  const P = ctx.pack();
+  const { system, user } = buildProbePrompt(P, q, parts, previous);
+  const out = await chatJSON(cfg, { system, user, schema: buildProbeSchema(q), schemaName: "followup", maxTokens: 1500 });
+  return { probe: validateProbe(out.json, q, previous), model: out.model };
+}
+
+export { renderResult as renderAnalysis };
 
 async function analyze(rec, q, box, transcripts) {
   const cfg = aiConfig();
@@ -256,14 +305,8 @@ async function analyze(rec, q, box, transcripts) {
   jobs.set(key, {});
   paintQuestion(rec, q, box, transcripts);
   try {
-    const { system, user } = buildPrompt(P, q, parts);
-    const out = await chatJSON(cfg, { system, user, schema: buildSchema(P, q), schemaName: "answer_analysis" });
-    // Only the examinee's own words count as evidence
-    const text = parts.filter((p) => p.speaker !== "examiner").map((p) => p.text).join(" ");
-    rec.ai ??= {};
-    rec.ai[q.id] = { result: validateAnalysis(out.json, P, q, text), model: out.model, host: hostOf(cfg.baseUrl), at: new Date().toISOString(), jsonMode: out.jsonMode };
+    await analyzeQuestion(rec, q, parts);
     jobs.delete(key);
-    ctx.persist(rec);
   } catch (e) {
     console.warn("analysis failed", e);
     jobs.set(key, { error: errText(e) });

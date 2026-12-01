@@ -211,3 +211,15 @@ header .row{justify-content:space-between;align-items:flex-start}
 .txwho{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--amber);margin-right:4px}
 .byexaminer{color:var(--muted)}
 .txbody.live p{margin:0}
+
+/* Live follow-ups and AI in the question view */
+.probes{border-color:var(--accent)}
+#probeList{display:grid;gap:8px}
+.probe{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);display:grid;gap:4px}
+.probe p{margin:0}
+.probe.latest{border-color:var(--accent);background:var(--accent-soft)}
+.probe.asked{opacity:.6}
+.probeq{font-size:1.05rem;font-weight:500}
+.airun{display:grid;gap:8px;padding:8px 0}
+.aicompact{display:grid;gap:4px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px}
+.aicompact p{margin:0}

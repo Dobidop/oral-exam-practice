@@ -173,3 +173,36 @@ test("AI ratings only fill what the examiner left empty", () => {
   assert.equal(a.terms.procedural, undefined);
   assert.equal(n, 3);
 });
+
+// ---------------------------------------------------------------- live follow-ups
+
+import { buildProbePrompt, validateProbe, shouldProbe } from "../js/analysis.js";
+
+test("follow-up checks wait for enough speech, a gap since the last one, and stop at the limit", () => {
+  const base = { speechMs: 30000, sinceLastMs: 60000, checks: 0, inFlight: false, speaker: "examinee", recording: true };
+  assert.equal(shouldProbe(base), true);
+  assert.equal(shouldProbe({ ...base, speechMs: 10000 }), false);
+  assert.equal(shouldProbe({ ...base, sinceLastMs: 5000 }), false);
+  assert.equal(shouldProbe({ ...base, checks: 3 }), false);
+  assert.equal(shouldProbe({ ...base, inFlight: true }), false);
+  assert.equal(shouldProbe({ ...base, speaker: "examiner" }), false);
+  assert.equal(shouldProbe({ ...base, recording: false }), false);
+});
+
+test("a follow-up must be a real, new question; 'no' and repeats are dropped", () => {
+  const P = pack(), q = P.byQ.get("A2");
+  assert.equal(validateProbe({ ask: false, question: "Varför?" }, q), null);
+  assert.equal(validateProbe({ ask: true, question: "Berätta mer." }, q), null);        // not a question
+  assert.equal(validateProbe({ ask: true, question: "Varför då?" }, q, ["varför då"]), null); // repeat
+  const p = validateProbe({ ask: true, question: "Vilken källa stödjer det?", why: "påstående utan källa", listenId: "Z1" }, q);
+  assert.deepEqual(p, { question: "Vilken källa stödjer det?", why: "påstående utan källa", listenId: "" });
+});
+
+test("the follow-up prompt carries the transcript so far and earlier suggestions", () => {
+  const P = pack(), q = P.byQ.get("A2");
+  const { system, user } = buildProbePrompt(P, q, [{ label: "Svar", speaker: "examinee", text: "Rättvisa är viktigt." }], ["Vad menar du med rättvisa?"]);
+  assert.match(system, /Most pauses need no question/);
+  assert.match(user, /\[Svar\] Rättvisa är viktigt\./);
+  assert.match(user, /<already_suggested>\n- Vad menar du med rättvisa\?/);
+  assert.doesNotMatch(user, /Assess the answer/);
+});

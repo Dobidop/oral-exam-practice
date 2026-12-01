@@ -50,6 +50,14 @@ function analyse(body) {
   };
 }
 
+let probes = 0;
+/** Live follow-up: every other check suggests a numbered question. */
+function probe(body) {
+  probes++;
+  if (probes % 2 === 0) return { ask: false, question: "", why: "", listenId: "" };
+  return { ask: true, question: `Kan du ge ett exempel på det du just sa (testfråga ${probes})?`, why: "påstående utan exempel", listenId: "" };
+}
+
 createServer((req, res) => {
   if (req.method === "OPTIONS") { res.writeHead(204, cors); res.end(); return; }
   const path = new URL(req.url, "http://x").pathname;
@@ -62,7 +70,8 @@ createServer((req, res) => {
       const body = JSON.parse(raw || "{}");
       last = { headers: req.headers, body };
       const isPing = (body.messages ?? []).some((m) => String(m.content).includes('{"ok": true}'));
-      const content = JSON.stringify(isPing ? { ok: true } : analyse(body));
+      const isProbe = !!body.response_format?.json_schema?.schema?.properties?.ask;
+      const content = JSON.stringify(isPing ? { ok: true } : isProbe ? probe(body) : analyse(body));
       send(res, 200, { id: "mock", object: "chat.completion", model: body.model, choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }], usage: {} });
     });
     return;
