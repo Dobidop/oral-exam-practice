@@ -14,11 +14,12 @@ import { ASR_MODELS, defaultModel } from "./config.js";
 import { initAi, renderAiSettings, renderAiSummary, aiConfig, liveProbesOn, needsConsent, grantConsent, askConsent, analyzeQuestion, suggestProbe, errText } from "./ai-ui.js";
 import { fillUnrated, shouldProbe } from "./analysis.js";
 import { drawQuestions, questionHistory, reasonOf } from "./draw.js";
+import { computeStats, examinees } from "./stats.js";
 import { isLocalUrl, hostOf } from "./llm.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const VIEWS = ["packs", "setup", "run", "summary"];
+const VIEWS = ["packs", "setup", "run", "summary", "stats"];
 
 let P = null;          // indexed pack
 let packRef = null;    // { kind: "bundled", path } | { kind: "local", id }
@@ -52,6 +53,8 @@ async function init() {
   catch { bundled = []; }
   $("changePack").textContent = S.packChange;
   $("changePack").onclick = () => showPacks();
+  $("statsBtn").textContent = S.statsBtn;
+  $("statsBtn").onclick = () => { statsWho = prefs.examinee || ""; renderStats(); show("stats"); };
   $("boot").remove();
   const last = store.loadLastPack();
   if (!(last && await openPack(last))) showPacks();
@@ -88,6 +91,7 @@ async function openPack(ref) {
   $("title").textContent = P.title;
   $("subtitle").textContent = P.subtitle ?? "";
   $("changePack").hidden = false;
+  $("statsBtn").hidden = false;
   buildSetup(); buildRun(); buildBank();
   show("setup");
   return true;
@@ -148,6 +152,7 @@ function showPacks() {
   drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); openFiles(e.dataTransfer.files); };
   VIEWS.forEach((v) => { $(v).hidden = v !== "packs"; });
+  $("statsBtn").hidden = true;
   $("bankPanel").hidden = $("histPanel").hidden = true;
 }
 
@@ -320,6 +325,65 @@ function buildSetup() {
   $("consentNo").onclick = () => begin(false);
   $("consentCancel").onclick = () => { $("consent").hidden = true; $("startRow").hidden = false; };
   $("resumeBtn").onclick = () => { renderQ(); show("run"); };
+}
+
+// ---------------------------------------------------------------- statistics
+
+let statsWho = "";
+
+/** A stacked bar of traffic lights. Counts are always written out too: colour never carries meaning alone. */
+function lightBar(c, { tall = false } = {}) {
+  const total = c.g + c.y + c.r + c.none;
+  if (!total) return `<span class="lbar empty"></span>`;
+  const seg = (k, n) => n ? `<i class="seg-${k}" style="flex-grow:${n}" title="${esc(S.statLight[k])}: ${n}"></i>` : "";
+  return `<span class="lbar${tall ? " tall" : ""}" role="img" aria-label="${esc(S.statCounts(c))}">${seg("r", c.r)}${seg("y", c.y)}${seg("g", c.g)}${seg("none", c.none)}</span>`;
+}
+
+function renderStats() {
+  const people = examinees(history);
+  if (statsWho && !people.some((p) => p.name.toLowerCase() === statsWho.toLowerCase())) statsWho = "";
+  const st = computeStats(P, history, { examinee: statsWho });
+  const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+  const legend = `<div class="statlegend small">${["r", "y", "g", "none"].map((k) => `<span><i class="sw seg-${k}"></i>${S.statLight[k]}</span>`).join("")}</div>`;
+  const dots = (ls) => ls.slice(0, 8).map((l) => `<i class="qdot seg-${l}" title="${esc(S.statLight[l])}"></i>`).join("");
+  $("stats").innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <h2>${S.statsHeading}</h2>
+      <div class="row">
+        <label class="row small" style="gap:6px">${S.statsWho}
+          <select id="statsWho"><option value="">${S.statsEveryone}</option>${people.map((p) => `<option value="${esc(p.name)}">${esc(p.name)} (${p.rounds})</option>`).join("")}</select></label>
+        <button id="statsBack">${S.backToStart}</button>
+      </div>
+    </div>
+    ${!st.rounds ? `<p class="muted">${S.statsNone}</p>` : `
+    <div class="kpis">
+      <div class="kpi"><b>${st.rounds}</b><span>${S.statRounds}</span></div>
+      <div class="kpi"><b>${st.lights.asked}</b><span>${S.statAnswered}</span></div>
+      <div class="kpi"><b>${pct(st.lights.g, st.lights.asked)} %</b><span>${S.statGreenShare}</span></div>
+      <div class="kpi"><b>${st.neverAsked}</b><span>${S.statNever(P.questions.length)}</span></div>
+    </div>
+    ${statsWho ? `<div><button class="primary" id="statsPractice">${S.statsPractice(statsWho)}</button></div>` : ""}
+    <div><h3>${S.statOverall}</h3>${legend}<div class="statrow">${lightBar(st.lights, { tall: true })}<span class="small num">${esc(S.statCounts(st.lights))}</span></div></div>
+    <div><h3>${S.statTimeline}</h3>
+      <div class="timeline">${st.timeline.map((t) => `<div class="tcol" title="${esc(`${new Date(t.at).toLocaleDateString("sv-SE")} · ${t.name ?? ""}${statsWho ? "" : ` · ${t.examinee ?? ""}`} · ${S.statCounts(t)}`)}">
+        <span class="tstack">${["r", "y", "g", "none"].map((k) => t[k] ? `<i class="seg-${k}" style="flex-grow:${t[k]}"></i>` : "").join("")}</span>
+        <span class="small muted">${new Date(t.at).toLocaleDateString("sv-SE", { day: "numeric", month: "numeric" })}</span></div>`).join("")}</div></div>
+    ${st.categories.length ? `<div><h3>${S.statByCategory}</h3>${st.categories.map((c) => `<div class="statrow"><span class="small">${esc(c.label)}</span>${lightBar(c)}<span class="small num">${esc(S.statCounts(c))}</span></div>`).join("")}</div>` : ""}
+    ${st.criteria.length ? `<div><h3>${S.statCriteria}</h3>${st.criteria.map((x) => `<div class="meter"><span class="small">${esc(x.c.text)} <span class="crit">${esc((x.c.codes ?? x.c.levels).join(" · "))}</span></span><span class="track"><i style="width:${pct(x.score, x.rated)}%"></i></span><span class="small num">${pct(x.score, x.rated)} %</span></div>`).join("")}</div>` : ""}
+    ${st.sources.length ? `<div><h3>${S.statSources}</h3><ol class="small statsources">${st.sources.slice(0, 8).map((s) => `<li><b>${esc(s.source)}</b> <span class="muted">${S.points(s.count)}</span></li>`).join("")}</ol></div>` : ""}
+    <div><h3>${S.statQuestions}</h3><p class="small muted">${S.statQuestionsNote}</p>
+      <div class="tbl"><table><thead><tr><th>${S.tableQ}</th><th>${S.statCat}</th><th>${S.statRecent}</th></tr></thead><tbody>
+      ${st.questions.map((x) => `<tr><td>${esc(x.q.text.length > 100 ? x.q.text.slice(0, 98) + "…" : x.q.text)}</td><td class="small muted">${esc(catLabel(x.q.category))}</td><td class="qdots" aria-label="${esc(x.lights.map((l) => S.statLight[l]).join(", "))}">${dots(x.lights)}</td></tr>`).join("")}
+      </tbody></table></div></div>`}`;
+  $("statsWho").value = statsWho;
+  $("statsWho").onchange = () => { statsWho = $("statsWho").value; renderStats(); };
+  $("statsBack").onclick = () => show("setup");
+  $("statsPractice")?.addEventListener("click", () => {
+    // Practise what did not stick: a weighted draw for this person
+    prefs.examinee = statsWho; store.savePrefs(prefs);
+    roundMode = "draw"; drawOpts = { ...drawOpts, weighted: true }; drawn = [];
+    buildSetup(); show("setup");
+  });
 }
 
 // ---------------------------------------------------------------- round builder
