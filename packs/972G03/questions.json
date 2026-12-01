@@ -1,5 +1,31 @@
 {
   "$schema": "../../schema/questions.schema.json",
+  "categories": [
+    {
+      "id": "formativ-bedomning",
+      "label": "Formativ bedömning"
+    },
+    {
+      "id": "kvalitet-validitet-och-reliabilitet",
+      "label": "Kvalitet: validitet och reliabilitet"
+    },
+    {
+      "id": "saklighet-och-rattvisa",
+      "label": "Saklighet och rättvisa"
+    },
+    {
+      "id": "bedomningsmetoder",
+      "label": "Bedömningsmetoder"
+    },
+    {
+      "id": "styrdokument-och-dokumentation",
+      "label": "Styrdokument och dokumentation"
+    },
+    {
+      "id": "kunskap-och-betygshistoria",
+      "label": "Kunskap och betygshistoria"
+    }
+  ],
   "setGroups": [
     {
       "id": 1,
@@ -163,6 +189,7 @@
   "questions": [
     {
       "id": "A1",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Dokumentation och kommunikation",
       "objectives": "Forskning · riktlinjer",
       "text": "I Skolans dokumentation skriver Åsa Hirsh om egna och andra forskares studier av lärares arbete med utvecklingssamtal och IUP. Ge ett exempel på vad den forskningen har visat.",
@@ -211,6 +238,7 @@
     },
     {
       "id": "A2",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Saklig, likvärdig och rättvis bedömning",
       "objectives": "Saklighet och likvärdighet · etik",
       "text": "Vad är skillnaden mellan distributiv och procedural rättvisa vid bedömning? Ge ett exempel från F-3.",
@@ -259,6 +287,7 @@
     },
     {
       "id": "A3",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Bedömningsformer",
       "objectives": "Bedömningsformer · metoder",
       "text": "Vad är en portfolio som bedömningsform? När passar den i F-3, och vilka risker finns?",
@@ -307,6 +336,7 @@
     },
     {
       "id": "A4",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Formativ bedömning",
       "objectives": "Hur bedömning går till",
       "text": "Beskriv utgångsbiljett som formativ bedömningsmetod. Vilken typ av kunskap fångar den bra, och vad gör läraren med svaren?",
@@ -357,6 +387,7 @@
     },
     {
       "id": "B1",
+      "category": "kunskap-och-betygshistoria",
       "part": "Del 3 · Nationella riktlinjer",
       "objectives": "Riktlinjer",
       "text": "Vad innebär kompensatorisk betygssättning, och varför infördes den med Lgr22?",
@@ -400,6 +431,7 @@
     },
     {
       "id": "B2",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Kommunikation",
       "objectives": "Riktlinjer · etik",
       "text": "Hur kommunicerar du en bedömning annorlunda till en elev i åk 1 än till elevens vårdnadshavare? Vilka etiska risker finns med att dokumentera skriftligt?",
@@ -448,6 +480,7 @@
     },
     {
       "id": "B3",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Saklig och rättvis bedömning",
       "objectives": "Saklighet och likvärdighet",
       "text": "Vad kännetecknar sakliga och rättvisa kunskapsbedömningar? Ge några exempel.",
@@ -497,6 +530,7 @@
     },
     {
       "id": "B4",
+      "category": "formativ-bedomning",
       "part": "Del 3 · Underlag för omdömen",
       "objectives": "Riktlinjer · bedömningsmetoder",
       "text": "Får en lärare använda ett muntligt förhör, t.ex. ett läxförhör, som underlag för ett skriftligt omdöme?",
@@ -540,6 +574,7 @@
     },
     {
       "id": "C1",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Dokumentation",
       "objectives": "Riktlinjer",
       "text": "Vad är syftet med utvecklingssamtalet, och hur hänger det ihop med den skriftliga IUP:n?",
@@ -589,6 +624,7 @@
     },
     {
       "id": "C2",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Rättvis bedömning, forskning",
       "objectives": "Forskning · saklighet",
       "text": "Vad visar Alm och Colneruds (2015) studie om varför elever upplever betyg som orättvisa?",
@@ -637,6 +673,7 @@
     },
     {
       "id": "C3",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Formativ bedömning",
       "objectives": "Begrepp · metoder",
       "text": "Hur skiljer sig embedded formative assessment från summative-based formative assessment?",
@@ -680,6 +717,7 @@
     },
     {
       "id": "C4",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Etik",
       "objectives": "Etik",
       "text": "Vilka etiska aspekter finns i lärares arbete med bedömning? Ge ett konkret dilemma från F-3.",
@@ -723,6 +761,7 @@
     },
     {
       "id": "D1",
+      "category": "kvalitet-validitet-och-reliabilitet",
       "part": "Del 1 · Summativ bedömning",
       "objectives": "Bedömningsmetoder · kvalitet",
       "text": "Vilka råd skulle du, utifrån kursen, ge en lärarstudent som ska planera och genomföra en summativ bedömning under VFU?",
@@ -771,6 +810,7 @@
     },
     {
       "id": "D2",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Nationella riktlinjer",
       "objectives": "Riktlinjer",
       "text": "Redogör för de nationella riktlinjer som styr lärares bedömning och dokumentation i F-3.",
@@ -820,6 +860,7 @@
     },
     {
       "id": "D3",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Begrepp",
       "objectives": "Saklighet och likvärdighet",
       "text": "Vad är skillnaden mellan en saklig, en likvärdig och en rättvis bedömning?",
@@ -868,6 +909,7 @@
     },
     {
       "id": "D4",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Kamrat- och självbedömning",
       "objectives": "Forskning",
       "text": "Svensk forskning visar att elever ibland haft svårt att se meningen med kamratåterkoppling, men också att de kan uppleva den som givande. Vad är viktigt för läraren att tänka på för att den ska bli givande?",
@@ -911,6 +953,7 @@
     },
     {
       "id": "E1",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Bedömningsbegrepp",
       "objectives": "Begrepp · hur bedömning går till",
       "text": "Vad är skillnaden mellan informell och formell bedömning? Ge exempel på båda från en F-3-klass.",
@@ -960,6 +1003,7 @@
     },
     {
       "id": "E2",
+      "category": "kvalitet-validitet-och-reliabilitet",
       "part": "Del 2 · Kvalitet",
       "objectives": "Saklighet och likvärdighet · begrepp",
       "text": "Förklara validitet och reliabilitet. Ge ett exempel på en bedömning med hög reliabilitet men låg validitet.",
@@ -1009,6 +1053,7 @@
     },
     {
       "id": "E3",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Riktlinjer",
       "objectives": "Riktlinjer · forskning",
       "text": "Vad är syftet med kartläggning i förskoleklass, och hur skiljer den sig från annan bedömning?",
@@ -1057,6 +1102,7 @@
     },
     {
       "id": "E4",
+      "category": "bedomningsmetoder",
       "part": "Del 1 · Bedömningsformer",
       "objectives": "Bedömningsformer",
       "text": "När och varför kan det vara lämpligt att använda bedömningsmatriser? Ge ett exempel på hur det kan gå till.",
@@ -1105,6 +1151,7 @@
     },
     {
       "id": "F1",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Bedömning i yngre åldrar",
       "objectives": "Hur bedömning går till · forskning",
       "text": "Palmér menar att bedömning är en del av att undervisa. Vad innebär det?",
@@ -1153,6 +1200,7 @@
     },
     {
       "id": "F2",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Saklighet",
       "objectives": "Saklighet och likvärdighet · etik",
       "text": "Vilka hot mot en saklig bedömning lyfter Norberg i en mångkulturell skola? Ge ett exempel.",
@@ -1201,6 +1249,7 @@
     },
     {
       "id": "F3",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Riktlinjer",
       "objectives": "Riktlinjer · saklighet",
       "text": "En elev har extra anpassningar. Hur påverkar det bedömningen? Sänker det kraven?",
@@ -1245,6 +1294,7 @@
     },
     {
       "id": "F4",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Summativ bedömning",
       "objectives": "Bedömningsformer · begrepp",
       "text": "Vad kännetecknar summativa bedömningar, och vilken plats har de i F-3, där det inte sätts betyg?",
@@ -1293,6 +1343,7 @@
     },
     {
       "id": "G1",
+      "category": "kunskap-och-betygshistoria",
       "part": "Del 1 · Kunskapsformer",
       "objectives": "Begrepp och modeller",
       "text": "Ge ett exempel på ett sätt att beskriva olika kunskapsformer, och förklara hur lärare har nytta av den indelningen när de bedömer.",
@@ -1341,6 +1392,7 @@
     },
     {
       "id": "G2",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Formativ bedömning",
       "objectives": "Hur bedömning går till",
       "text": "Vad bör en lärare göra, och inte göra, när hen ställer frågor i formativt syfte? Ge exempel.",
@@ -1392,6 +1444,7 @@
     },
     {
       "id": "G3",
+      "category": "kvalitet-validitet-och-reliabilitet",
       "part": "Del 2 · Kvalitet",
       "objectives": "Saklighet och likvärdighet",
       "text": "Vad är inre fel (internal error), och hur kan det påverka en bedömnings kvalitet? Jämför med yttre fel.",
@@ -1435,6 +1488,7 @@
     },
     {
       "id": "G4",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Dokumentation",
       "objectives": "Riktlinjer",
       "text": "Vad är skriftliga omdömen, och när får eleverna dem? Vem är mottagaren?",
@@ -1483,6 +1537,7 @@
     },
     {
       "id": "H1",
+      "category": "formativ-bedomning",
       "part": "Del 1 · Återkoppling",
       "objectives": "Forskning",
       "text": "Vilken forskning om återkoppling tycker du är intressant för lärare, och varför?",
@@ -1532,6 +1587,7 @@
     },
     {
       "id": "H2",
+      "category": "bedomningsmetoder",
       "part": "Del 1 · Bedömningsformer",
       "objectives": "Bedömningsformer",
       "text": "Vad kännetecknar ett tillämpningsprov (performance assessment)? Vilka styrkor och svagheter har det?",
@@ -1580,6 +1636,7 @@
     },
     {
       "id": "H3",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Saklighet",
       "objectives": "Saklighet och likvärdighet",
       "text": "Nämn tre faktorer som kan påverka en bedömnings saklighet och likvärdighet. Vilka av dem kan läraren själv påverka?",
@@ -1628,6 +1685,7 @@
     },
     {
       "id": "H4",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Kommunikation",
       "objectives": "Riktlinjer · kommunikation",
       "text": "Du ska hålla föräldramöte i åk 1. Förklara för vårdnadshavarna vad utvecklingssamtal, IUP och skriftliga omdömen är, och vad de innebär för deras barn.",
@@ -1676,6 +1734,7 @@
     },
     {
       "id": "I1",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 1 · Bedömningsbegrepp",
       "objectives": "Begrepp och modeller · riktlinjer",
       "text": "Vad är skillnaden mellan kriterierelaterad, normrelaterad och individrelaterad bedömning? Vilken av dem gäller för skriftliga omdömen i F-3?",
@@ -1725,6 +1784,7 @@
     },
     {
       "id": "I2",
+      "category": "formativ-bedomning",
       "part": "Del 2 · Formativ bedömning",
       "objectives": "Hur bedömning går till · modeller",
       "text": "Formativ bedömning brukar beskrivas med tre nyckelprocesser och fem nyckelstrategier. Beskriv dem och visa hur de kan se ut under en lektion i åk 2.",
@@ -1775,6 +1835,7 @@
     },
     {
       "id": "I3",
+      "category": "kvalitet-validitet-och-reliabilitet",
       "part": "Del 3 · Kvalitet",
       "objectives": "Saklighet och likvärdighet",
       "text": "Vad innebär det att en bedömning ska vara allsidig? Varför räcker det inte med ett enda prov som underlag för ett omdöme?",
@@ -1825,6 +1886,7 @@
     },
     {
       "id": "I4",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 4 · Riktlinjer",
       "objectives": "Nationella riktlinjer · dokumentation",
       "text": "Vad är skillnaden mellan ordinarie anpassningar, extra anpassningar och särskilt stöd? Hur hänger de ihop med lärarens bedömningar?",
@@ -1874,6 +1936,7 @@
     },
     {
       "id": "J1",
+      "category": "kvalitet-validitet-och-reliabilitet",
       "part": "Del 1 · Metoder",
       "objectives": "Bedömningsmetoder · kvalitet",
       "text": "Du ska göra ett skriftligt prov i matematik för åk 3. Hur ser du till att provet faktiskt mäter det ni har arbetat med?",
@@ -1924,6 +1987,7 @@
     },
     {
       "id": "J2",
+      "category": "formativ-bedomning",
       "part": "Del 2 · Metoder i F-3",
       "objectives": "Hur bedömning går till · F-3",
       "text": "Hur kan observation användas som bedömningsmetod i förskoleklass och åk 1? Vad behöver läraren tänka på?",
@@ -1973,6 +2037,7 @@
     },
     {
       "id": "J3",
+      "category": "bedomningsmetoder",
       "part": "Del 3 · Metoder",
       "objectives": "Bedömningsmetoder · för- och nackdelar",
       "text": "Vad är en autentisk bedömning? Ge ett exempel från F-3 och diskutera för- och nackdelar.",
@@ -2023,6 +2088,7 @@
     },
     {
       "id": "J4",
+      "category": "formativ-bedomning",
       "part": "Del 4 · Formativ bedömning",
       "objectives": "Hur bedömning går till · elevens delaktighet",
       "text": "Hur kan självbedömning användas med yngre elever? Vad krävs för att den ska fungera?",
@@ -2074,6 +2140,7 @@
     },
     {
       "id": "K1",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 1 · Saklighet",
       "objectives": "Faktorer som påverkar saklighet",
       "text": "En lärare har tidigare undervisat ett äldre syskon till en elev och har vissa förväntningar. Vilka bedömarfel kan uppstå, och hur kan läraren motverka dem?",
@@ -2124,6 +2191,7 @@
     },
     {
       "id": "K2",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 2 · Rättvisa",
       "objectives": "Saklighet och rättvisa · etik",
       "text": "Vad är skillnaden mellan equality och equity i bedömning? Ge ett exempel där samma behandling för alla blir orättvis.",
@@ -2174,6 +2242,7 @@
     },
     {
       "id": "K3",
+      "category": "kvalitet-validitet-och-reliabilitet",
       "part": "Del 3 · Konsekvenser",
       "objectives": "Konsekvenser av bedömning · forskning",
       "text": "Vad är konsekvensvaliditet? Ge exempel på oavsedda konsekvenser av bedömning i F-3, t.ex. av nationella prov eller kartläggning.",
@@ -2226,6 +2295,7 @@
     },
     {
       "id": "K4",
+      "category": "saklighet-och-rattvisa",
       "part": "Del 4 · Etik",
       "objectives": "Etiska aspekter · rättssäkerhet",
       "text": "Vad innebär transparens i bedömning, och varför kan det ses som en fråga om rättssäkerhet?",
@@ -2276,6 +2346,7 @@
     },
     {
       "id": "L1",
+      "category": "kunskap-och-betygshistoria",
       "part": "Del 1 · Riktlinjer",
       "objectives": "Nationella riktlinjer · utveckling av bedömningsformer",
       "text": "Beskriv hur det svenska betygssystemet har förändrats från relativa betyg till kriterier för bedömning 2022. Vad betyder det för en lärare i F-3, där det inte sätts betyg?",
@@ -2325,6 +2396,7 @@
     },
     {
       "id": "L2",
+      "category": "formativ-bedomning",
       "part": "Del 2 · Forskning",
       "objectives": "Begrepp och modeller · forskning",
       "text": "Vad menas med framåtsyftande bedömning, och vad är response to intervention (RTI)? Vilka risker ser du med RTI?",
@@ -2373,6 +2445,7 @@
     },
     {
       "id": "L3",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 3 · Dokumentation",
       "objectives": "Riktlinjer · dokumentation · kommunikation",
       "text": "Vad är den framåtsyftande planeringen i IUP:n? Hur skriver du den så att den blir användbar för eleven och vårdnadshavarna?",
@@ -2423,6 +2496,7 @@
     },
     {
       "id": "L4",
+      "category": "styrdokument-och-dokumentation",
       "part": "Del 4 · Riktlinjer",
       "objectives": "Nationella riktlinjer · likvärdighet",
       "text": "Vad är syftet med nationella prov i åk 3 och bedömningsstöd i lägre årskurser? Hur använder du resultaten, och vad ska du inte använda dem till?",

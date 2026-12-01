@@ -25,6 +25,7 @@ export function assemblePack(packJson, partFiles = {}) {
     }
     if (part === "questions" && data && !Array.isArray(data)) {
       p.setGroups = data.setGroups ?? p.setGroups;
+      p.categories = data.categories ?? p.categories;
       p.sets = data.sets ?? p.sets;
       p.questions = data.questions;
     } else if (data && !Array.isArray(data) && Array.isArray(data[part])) {
@@ -165,6 +166,20 @@ export function validatePack(p) {
     });
   });
 
+  // categories (optional): a question's category must exist when categories are defined
+  const cats = p.categories === undefined ? [] : arr(p.categories, "categories");
+  const catIds = uniq(cats, "categories");
+  cats.forEach((c) => { if (!isStr(c.label)) err(`categories "${c.id}": label saknas`); });
+  if (cats.length) {
+    let none = 0;
+    questions.forEach((q) => {
+      if (q.category === undefined || q.category === "") none++;
+      else if (!catIds.has(q.category)) err(`questions "${q.id}": kategorin "${q.category}" finns inte i categories`);
+    });
+    if (none) warn(`${none} ${none === 1 ? "fråga saknar" : "frågor saknar"} kategori`);
+  }
+  if (!isStr(p.language)) warn("language saknas: ange kursinnehållets språk, t.ex. \"sv\" (används för taligenkänning, uppläsning och AI-analys)");
+
   // sets
   const groups = p.setGroups ?? [];
   const groupIds = uniq(groups, "setGroups");
@@ -213,6 +228,7 @@ export function indexPack(p) {
   return {
     ...p,
     setGroups: p.setGroups ?? [],
+    categories: p.categories ?? [],
     generalFollowups: p.generalFollowups ?? [],
     byQ: new Map(p.questions.map((q) => [q.id, q])),
     byTerm: new Map((p.terms ?? []).map((t) => [t.id, t])),

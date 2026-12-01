@@ -13,6 +13,7 @@ import { transcriptParts, transcriptText } from "./transcript.js";
 import { ASR_MODELS, defaultModel } from "./config.js";
 import { initAi, renderAiSettings, renderAiSummary, aiConfig, liveProbesOn, needsConsent, grantConsent, askConsent, analyzeQuestion, suggestProbe, errText } from "./ai-ui.js";
 import { fillUnrated, shouldProbe } from "./analysis.js";
+import { drawQuestions, questionHistory, reasonOf } from "./draw.js";
 import { isLocalUrl, hostOf } from "./llm.js";
 
 const $ = (id) => document.getElementById(id);
@@ -25,6 +26,10 @@ let session = null;    // { record, qi, clock, done }
 let history = [];
 let prefs = store.loadPrefs();
 let selSet = null;
+let roundMode = "sets";   // "sets" | "draw" | "pick"
+let drawn = [];           // question ids of the current draw
+let picked = [];          // question ids chosen by hand, in order
+let drawOpts = null;      // { n, categories, weighted, spread }
 let bundled = [];
 let packProblem = null; // { errors, warnings } from the last failed load
 const recorder = new AnswerRecorder();
@@ -75,7 +80,10 @@ async function openPack(ref) {
   store.saveLastPack(ref);
   history = store.loadHistory(P.id);
   session = loadValidSession();
-  selSet = session?.record.setId ?? P.sets[0].id;
+  selSet = session?.record.setId ?? P.sets[0]?.id ?? null;
+  roundMode = !P.sets.length ? "draw" : (prefs.roundMode ?? "sets");
+  drawn = []; picked = [];
+  drawOpts = { n: P.sets[0]?.questions.length ?? 4, categories: null, weighted: true, spread: true };
   document.title = P.title;
   $("title").textContent = P.title;
   $("subtitle").textContent = P.subtitle ?? "";
@@ -87,7 +95,8 @@ async function openPack(ref) {
 
 function loadValidSession() {
   const s = store.loadSession(P.id);
-  if (!s?.record || s.record.packId !== P.id || !P.bySet.has(s.record.setId)) return null;
+  if (!s?.record || s.record.packId !== P.id) return null;
+  if (s.record.setId && !P.bySet.has(s.record.setId)) return null;
   if (!s.record.questionIds.every((id) => P.byQ.has(id))) return null;
   s.record.questionIds.forEach((id) => { s.record.answers[id] ??= emptyAnswer(); });
   s.clock ??= Clock.newClock();
@@ -164,7 +173,7 @@ function warningsBlock(ws) {
 function buildSetup() {
   const ph = P.exam.phases;
   const perQ = ph.reduce((t, p) => t + p.seconds, 0);
-  const n = P.sets[0].questions.length;
+  const n = P.sets[0]?.questions.length ?? 4;
   const totalSec = P.exam.minutesPerExaminee * 60;
   const margin = totalSec - perQ * n;
   $("setup").innerHTML = `
@@ -174,7 +183,32 @@ function buildSetup() {
       <button class="swapbtn" id="swapNames" title="${S.swapNames}" aria-label="${S.swapNames}">⇄</button>
       <label>${S.examiner}<input type="text" id="nameExr" autocomplete="off"></label>
     </div>
-    <div id="setgrid" class="omg"></div>
+    <div class="tabs" role="tablist">
+      ${P.sets.length ? `<button role="tab" data-mode="sets">${S.modeSets}</button>` : ""}
+      <button role="tab" data-mode="draw">${S.modeDraw}</button>
+      <button role="tab" data-mode="pick">${S.modePick}</button>
+    </div>
+    <div id="modeSets"><div id="setgrid" class="omg"></div></div>
+    <div id="modeDraw" class="roundbox" hidden>
+      <div class="row small">
+        <label class="row" style="gap:6px">${S.drawCount} <select id="drawN">${[2, 3, 4, 5, 6, 8].map((k) => `<option>${k}</option>`).join("")}</select></label>
+        <label class="row" style="gap:6px"><input type="checkbox" id="drawWeighted"> ${S.drawWeighted}</label>
+        ${P.categories.length > 1 ? `<label class="row" style="gap:6px"><input type="checkbox" id="drawSpread"> ${S.drawSpread}</label>` : ""}
+      </div>
+      ${P.categories.length ? `<div class="catpick small" id="drawCats">${P.categories.map((c) => `<label class="chip"><input type="checkbox" value="${esc(c.id)}"> ${esc(c.label)} <span class="muted">${P.questions.filter((q) => q.category === c.id).length}</span></label>`).join("")}</div>` : ""}
+      <p class="small muted" id="drawWho"></p>
+      <ol class="qpicklist" id="drawList"></ol>
+      <button type="button" id="drawBtn">${S.drawAgain}</button>
+    </div>
+    <div id="modePick" class="roundbox" hidden>
+      <div class="row small">
+        <input type="text" id="pickQ" placeholder="${S.pickSearch}" aria-label="${S.pickSearch}" style="max-width:260px">
+        ${P.categories.length ? `<select id="pickCat"><option value="">${S.pickAllCats}</option>${P.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("")}</select>` : ""}
+        <span class="muted" id="pickCount"></span>
+        <button type="button" class="small" id="pickClear">${S.pickClear}</button>
+      </div>
+      <div class="qbank" id="pickList"></div>
+    </div>
     <h2>${S.setupHow}</h2>
     <ol class="steps">${S.steps({
       phase0: esc(ph[0].label), phase0Time: Clock.fmt(ph[0].seconds),
@@ -257,7 +291,7 @@ function buildSetup() {
   const begin = async (recording) => {
     // An unfinished round being replaced is discarded, and so is its audio
     if (session && !session.done) await audioStore.deleteRecord(session.record.id).catch(() => {});
-    session = { record: newRecord(P, selSet, prefs.examinee, prefs.examiner), qi: 0, clock: Clock.newClock(), done: false };
+    session = { record: newRecord(P, roundSource(), prefs.examinee, prefs.examiner), qi: 0, clock: Clock.newClock(), done: false };
     session.record.recording = recording ? { consentAt: new Date().toISOString(), stopped: false } : null;
     session.record.timing = { phases: Object.fromEntries(P.exam.phases.map((p) => [p.id, p.seconds])), minutes: P.exam.minutesPerExaminee };
     // The recording consent covered live AI follow-ups too, when they were mentioned
@@ -266,8 +300,10 @@ function buildSetup() {
     saveSession(); renderQ(); show("run");
     if (recording) warmUp();
   };
+  bindRoundBuilder();
   $("startBtn").onclick = () => {
     savePrefs();
+    if (!roundSource()) return;
     if (!(canRecord && prefs.record)) return begin(false);
     // Consent first: the examiner asks, and only then is the microphone opened
     $("consentText").textContent = S.consentText(prefs.examinee) + (liveAiNeedsMention() ? " " + S.consentLiveAi(hostOf(aiConfig().baseUrl)) : "");
@@ -284,6 +320,102 @@ function buildSetup() {
   $("consentNo").onclick = () => begin(false);
   $("consentCancel").onclick = () => { $("consent").hidden = true; $("startRow").hidden = false; };
   $("resumeBtn").onclick = () => { renderQ(); show("run"); };
+}
+
+// ---------------------------------------------------------------- round builder
+
+/** What the start button will start: a set id, or a bank round. Null when empty. */
+function roundSource() {
+  if (roundMode === "sets") return selSet;
+  const ids = roundMode === "draw" ? drawn : picked;
+  if (!ids.length) return null;
+  return { questionIds: ids, name: roundMode === "draw" ? S.roundDrawn : S.roundPicked, kind: roundMode };
+}
+
+/** History to weigh by: the examinee's own rounds when there are any, else everyone's. */
+function historyFor(name) {
+  const own = name && history.some((r) => String(r.examinee ?? "").trim().toLowerCase() === name.trim().toLowerCase());
+  return { examinee: own ? name : "", own };
+}
+
+function redraw(keep = []) {
+  const who = historyFor($("nameEx")?.value ?? prefs.examinee);
+  const fresh = drawQuestions(P, {
+    n: drawOpts.n - keep.length, categories: drawOpts.categories, weighted: drawOpts.weighted, spread: drawOpts.spread,
+    history, examinee: who.examinee, exclude: keep,
+  });
+  drawn = [...keep, ...fresh];
+}
+
+const reasonText = (h) => S.reason[reasonOf(h)];
+const catLabel = (id) => P.categories.find((c) => c.id === id)?.label ?? "";
+
+function renderDraw() {
+  const name = $("nameEx").value.trim();
+  const who = historyFor(name);
+  const hist = questionHistory(history, { examinee: who.examinee });
+  $("drawWho").textContent = !drawOpts.weighted ? S.drawEven : who.own ? S.drawFor(name) : history.length ? S.drawAll : S.drawNoHistory;
+  $("drawList").innerHTML = drawn.map((id, i) => {
+    const q = P.byQ.get(id), h = hist.get(id);
+    return `<li><span>${esc(q.text.length > 120 ? q.text.slice(0, 118) + "…" : q.text)}
+      <span class="small muted">${q.category ? `${esc(catLabel(q.category))} · ` : ""}${drawOpts.weighted ? esc(reasonText(h)) : ""}</span></span>
+      <button type="button" class="small" data-swap="${i}" title="${S.drawSwapHint}">${S.drawSwap}</button></li>`;
+  }).join("") || `<p class="muted small">${S.drawEmpty}</p>`;
+  $("drawList").querySelectorAll("[data-swap]").forEach((b) => b.onclick = () => {
+    const i = +b.dataset.swap;
+    const keep = drawn.filter((_, j) => j !== i);
+    const [one] = drawQuestions(P, { n: 1, categories: drawOpts.categories, weighted: drawOpts.weighted, spread: false, history, examinee: who.examinee, exclude: drawn });
+    if (one) { drawn = [...keep.slice(0, i), one, ...keep.slice(i)]; renderDraw(); }
+  });
+  $("startBtn").disabled = !roundSource();
+}
+
+function renderPick() {
+  const term = ($("pickQ").value || "").trim().toLowerCase();
+  const cat = $("pickCat")?.value ?? "";
+  const hist = questionHistory(history, { examinee: historyFor($("nameEx").value.trim()).examinee });
+  const match = (q) => (!cat || q.category === cat) && (!term || [q.text, q.part, q.objectives].join(" ").toLowerCase().includes(term));
+  const groups = P.categories.length ? P.categories.map((c) => ({ id: c.id, label: c.label })).concat([{ id: undefined, label: S.pickNoCat }]) : [{ id: null, label: "" }];
+  $("pickList").innerHTML = groups.map((g) => {
+    const qs = P.questions.filter((q) => (g.id === null || (g.id === undefined ? !q.category : q.category === g.id)) && match(q));
+    if (!qs.length) return "";
+    return `${g.label ? `<h3>${esc(g.label)} <span class="muted">(${qs.length})</span></h3>` : ""}` + qs.map((q) => {
+      const n = picked.indexOf(q.id) + 1, h = hist.get(q.id);
+      const dot = h ? `<span class="dot ${{ r: "nej", y: "delvis", g: "ja" }[h.last.light] ?? "unrated"}" title="${esc(reasonText(h))}"></span>` : "";
+      return `<label class="qrow${n ? " on" : ""}"><input type="checkbox" value="${esc(q.id)}"${n ? " checked" : ""}><span class="qnum">${n || ""}</span><span>${esc(q.text)}</span>${dot}</label>`;
+    }).join("");
+  }).join("") || `<p class="muted small">${S.bankNone}</p>`;
+  $("pickList").querySelectorAll("input[type=checkbox]").forEach((c) => c.onchange = () => {
+    picked = c.checked ? [...picked, c.value] : picked.filter((x) => x !== c.value);
+    renderPick();
+  });
+  $("pickCount").textContent = S.pickCount(picked.length);
+  $("startBtn").disabled = !roundSource();
+}
+
+function bindRoundBuilder() {
+  document.querySelectorAll(".tabs [data-mode]").forEach((b) => b.onclick = () => {
+    roundMode = b.dataset.mode; prefs.roundMode = roundMode; store.savePrefs(prefs); renderSetup();
+  });
+  $("drawN").value = String(drawOpts.n);
+  $("drawWeighted").checked = drawOpts.weighted;
+  if ($("drawSpread")) $("drawSpread").checked = drawOpts.spread;
+  $("drawCats")?.querySelectorAll("input").forEach((c) => { c.checked = !drawOpts.categories || drawOpts.categories.includes(c.value); });
+  const readOpts = () => {
+    const cats = [...($("drawCats")?.querySelectorAll("input:checked") ?? [])].map((c) => c.value);
+    const all = $("drawCats") ? $("drawCats").querySelectorAll("input").length : 0;
+    drawOpts = { n: +$("drawN").value, weighted: $("drawWeighted").checked, spread: $("drawSpread")?.checked ?? false, categories: cats.length === all ? null : cats };
+    redraw(); renderDraw();
+  };
+  $("drawN").onchange = $("drawWeighted").onchange = readOpts;
+  if ($("drawSpread")) $("drawSpread").onchange = readOpts;
+  $("drawCats")?.querySelectorAll("input").forEach((c) => c.onchange = readOpts);
+  $("drawBtn").onclick = () => { redraw(); renderDraw(); };
+  $("pickQ").oninput = renderPick;
+  if ($("pickCat")) $("pickCat").onchange = renderPick;
+  $("pickClear").onclick = () => { picked = []; renderPick(); };
+  // A new examinee name changes whose history the draw follows
+  $("nameEx").addEventListener("change", () => { if (roundMode === "draw") { redraw(); renderDraw(); } else if (roundMode === "pick") renderPick(); });
 }
 
 /** Apply this device's timing overrides for the pack, if any. */
@@ -330,6 +462,13 @@ async function renderRecUsage() {
 }
 
 function renderSetup() {
+  document.querySelectorAll(".tabs [data-mode]").forEach((b) => { b.setAttribute("aria-selected", String(b.dataset.mode === roundMode)); b.classList.toggle("sel", b.dataset.mode === roundMode); });
+  $("modeSets").hidden = roundMode !== "sets";
+  $("modeDraw").hidden = roundMode !== "draw";
+  $("modePick").hidden = roundMode !== "pick";
+  if (roundMode === "draw") { if (!drawn.length) redraw(); renderDraw(); }
+  if (roundMode === "pick") renderPick();
+  $("startBtn").disabled = !roundSource();
   const groups = P.setGroups.length ? P.setGroups : [{ id: undefined, label: "" }];
   // newest group first, as in the prototype
   $("setgrid").innerHTML = [...groups].reverse().map((g) => {
@@ -1366,9 +1505,11 @@ function renderSummary(rec, fromHistory) {
   $("sumBack").onclick = () => { if (fromHistory) show("setup"); else { renderQ(); show("run"); } };
   if (!fromHistory) $("swap").onclick = () => {
     prefs.examinee = rec.examiner; prefs.examiner = rec.examinee; store.savePrefs(prefs);
-    const cur = P.bySet.get(rec.setId);
-    const same = P.sets.filter((s) => s.group === cur.group);
-    selSet = same[(same.indexOf(cur) + 1) % same.length].id;
+    const cur = rec.setId && P.bySet.get(rec.setId);
+    if (cur) {
+      const same = P.sets.filter((s) => s.group === cur.group);
+      selSet = same[(same.indexOf(cur) + 1) % same.length].id;
+    } else if (rec.kind === "draw") drawn = [];   // a fresh draw for the other person
     buildSetup(); show("setup");
   };
 }

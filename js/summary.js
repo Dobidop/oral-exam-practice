@@ -12,21 +12,27 @@
 export const RATINGS = ["ja", "delvis", "nej"];
 const VALUE = { ja: 1, delvis: 0.5, nej: 0 };
 
-export function newRecord(pack, setId, examinee, examiner, now = Date.now()) {
-  const set = pack.bySet.get(setId);
+/**
+ * A new round. `source` is a set id, or { questionIds, name, kind } for a
+ * round drawn from or picked in the question bank.
+ */
+export function newRecord(pack, source, examinee, examiner, now = Date.now()) {
+  const set = typeof source === "string" ? pack.bySet.get(source) : null;
+  const questionIds = set ? [...set.questions] : [...source.questionIds];
   return {
     id: now.toString(36) + Math.random().toString(36).slice(2, 6),
     packId: pack.id,
     packVersion: pack.version ?? null,
     packTitle: pack.title,
-    setId,
-    setName: set.name,
-    questionIds: [...set.questions],
+    setId: set ? set.id : null,
+    setName: set ? set.name : source.name,
+    kind: set ? "set" : source.kind ?? "pick",
+    questionIds,
     examinee, examiner,
     startedAt: new Date(now).toISOString(),
     finishedAt: null,
     recording: null,   // { consentAt, stopped } when the examinee agreed to recording
-    answers: Object.fromEntries(set.questions.map((id) => [id, emptyAnswer()])),
+    answers: Object.fromEntries(questionIds.map((id) => [id, emptyAnswer()])),
   };
 }
 

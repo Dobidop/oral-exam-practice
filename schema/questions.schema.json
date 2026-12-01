@@ -135,6 +135,29 @@
             "items": {
               "type": "string"
             }
+          },
+          "category": {
+            "type": "string",
+            "description": "A category id from categories"
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "description": "Themes used to draw rounds and to group statistics.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
           }
         }
       }
