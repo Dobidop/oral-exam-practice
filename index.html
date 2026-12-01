@@ -28,6 +28,21 @@
   <noscript><p>Verktyget behöver JavaScript.</p></noscript>
   <p id="boot" class="muted">Laddar …</p>
 </div>
+<script>
+// The service worker adds the headers that let speech recognition use several
+// CPU threads (see sw.js). The first visit has no worker yet: reload once when
+// it takes control, so the page starts isolated.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").then(() => {
+    if (!self.crossOriginIsolated && !sessionStorage.getItem("oralexam.coiReload")) {
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        sessionStorage.setItem("oralexam.coiReload", "1");
+        location.reload();
+      }, { once: true });
+    }
+  }).catch(() => { /* fine: the app works without it, single-threaded */ });
+}
+</script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

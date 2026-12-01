@@ -10,6 +10,29 @@ files). The first pack is 972G03 Kunskapsbedömning (MTN1), converted from the
 v3 prototype. See [docs/HANDOFF.md](docs/HANDOFF.md) for the background and the
 roadmap.
 
+## Hosting on GitHub Pages
+
+The app is plain static files with relative paths, so GitHub Pages can serve
+the repo as is:
+
+1. Push the repo to GitHub.
+2. Under *Settings → Pages*, deploy from the `main` branch, root folder.
+
+Anyone with the link can then use it. Everything personal stays in each
+visitor's own browser: rounds, recordings, API keys and packs they open.
+
+- **Multithreading:** Pages cannot send the COOP/COEP headers that
+  multithreaded CPU transcription needs. [sw.js](sw.js), a small service
+  worker, adds them to the app's own files, and the page reloads once on the
+  first visit so they apply. Without a service worker (very old browsers)
+  everything still works, single-threaded.
+- **Offline:** the service worker also caches the app, network first, so
+  updates are seen at once. Speech models are cached by the browser after
+  their first download.
+- **What becomes public:** everything committed. `private/`, `excerpts*.json`
+  and exported history are git-ignored; check `git status` before pushing.
+- `.nojekyll` stops GitHub from running Jekyll on the files.
+
 ## Run it
 
 It is a static site with no dependencies and no build step. Browsers block ES
@@ -287,3 +310,14 @@ npm run validate      # validate all bundled packs
 | `tools/mock-llm.mjs` | Fake OpenAI-compatible endpoint for tests |
 | `js/strings.sv.js` | Every UI string. Copy it to add a language |
 | `tools/import-prototype.mjs` | One-off converter from the v3 prototype HTML |
+
+## Roadmap
+
+Possible next steps, not yet planned:
+
+- **From sources to excerpts:** turn course PDFs (page-numbered text from
+  the vault's `pdftext.py` / `ocr.py`) into `excerpts.json` entries for the
+  pages each listen-for point cites.
+- **Question generation:** an LLM drafts new questions, with listen-for
+  points, sources and excerpts, from course material. Each draft stays
+  marked ⚠ until a person has reviewed it.
