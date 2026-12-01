@@ -101,6 +101,24 @@ total can be changed for that pack on this device. A time can be typed as
 `2:30` or as minutes (`2,5`). Each round stores the timing it used.
 *Återställ kursens tider* goes back to the pack's own.
 
+## Editing packs
+
+*Redigera paket* in the header opens the current pack in the editor, and
+*Skapa nytt kurspaket* on the pack page starts from an empty one. The editor
+covers basic info and language, exam phases and levels, criteria, categories,
+questions (with listen-for points, sources, excerpts and terms), the term bank
+and sets.
+
+- Validation runs as you type; saving is blocked while there are errors.
+- The draft is saved as you go and can be resumed.
+- *Spara i webbläsaren* stores the pack locally and opens it. It keeps the
+  same id, so its history follows.
+- *Ladda ner som en fil* gives one self-contained pack file, which can be
+  opened from file on any device. Excerpts are left out.
+- *Ladda ner repo-filer* gives `pack.json`, `criteria.json`,
+  `questions.json` and `terms.json` for `packs/<course>/`, plus
+  `excerpts.json` when there are excerpts; that one is git-ignored.
+
 ## Course packs
 
 ```
@@ -354,6 +372,10 @@ npm run validate      # validate all bundled packs
 | `js/analysis.js` | Prompt, schema and validation for answer analysis (pure) |
 | `js/ai-ui.js` | AI settings and the analysis section of the summary |
 | `tools/mock-llm.mjs` | Fake OpenAI-compatible endpoint for tests |
+| `js/draw.js` | Weighted question draws from history (pure) |
+| `js/stats.js` | Statistics over rounds, per examinee (pure) |
+| `js/editor.js`, `js/editor-model.js` | Pack editor (UI, and its pure data side) |
+| `sw.js` | Service worker: isolation headers and offline cache |
 | `js/strings.sv.js` | Every UI string. Copy it to add a language |
 | `tools/import-prototype.mjs` | One-off converter from the v3 prototype HTML |
 

@@ -15,11 +15,13 @@ import { initAi, renderAiSettings, renderAiSummary, aiConfig, liveProbesOn, need
 import { fillUnrated, shouldProbe } from "./analysis.js";
 import { drawQuestions, questionHistory, reasonOf } from "./draw.js";
 import { computeStats, examinees } from "./stats.js";
+import { initEditor, openEditor } from "./editor.js";
+import { blankPack } from "./editor-model.js";
 import { isLocalUrl, hostOf } from "./llm.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const VIEWS = ["packs", "setup", "run", "summary", "stats"];
+const VIEWS = ["packs", "setup", "run", "summary", "stats", "editor"];
 
 let P = null;          // indexed pack
 let packRef = null;    // { kind: "bundled", path } | { kind: "local", id }
@@ -33,6 +35,7 @@ let picked = [];          // question ids chosen by hand, in order
 let drawOpts = null;      // { n, categories, weighted, spread }
 let bundled = [];
 let packProblem = null; // { errors, warnings } from the last failed load
+let rawPack = null;       // the pack as loaded, for the editor
 const recorder = new AnswerRecorder();
 const canRecord = AnswerRecorder.supported() && audioStore.available();
 const canTranscribe = canRecord && transcriptionSupported();
@@ -54,6 +57,17 @@ async function init() {
   $("changePack").textContent = S.packChange;
   $("changePack").onclick = () => showPacks();
   $("statsBtn").textContent = S.statsBtn;
+  $("editBtn").textContent = S.edBtn;
+  $("editBtn").onclick = () => editPack(rawPack);
+  initEditor({
+    S, esc, root: $("editor"),
+    download,
+    onClose: () => { if (P) show("setup"); else showPacks(); },
+    onSave: async (pack) => {
+      if (!store.saveLocalPack(pack)) { alert(S.storageFull); return; }
+      if (!(await openPack({ kind: "local", id: pack.id }))) showPacks();
+    },
+  });
   $("statsBtn").onclick = () => { statsWho = prefs.examinee || ""; renderStats(); show("stats"); };
   $("boot").remove();
   const last = store.loadLastPack();
@@ -75,6 +89,7 @@ async function openPack(ref) {
   if (v.errors.length) { packProblem = v; return false; }
   packProblem = null;
 
+  rawPack = raw;
   P = indexPack(raw);
   P.warnings = v.warnings;
   P.examPack = P.exam;   // the pack's own timing; P.exam may carry this device's overrides
@@ -92,6 +107,7 @@ async function openPack(ref) {
   $("subtitle").textContent = P.subtitle ?? "";
   $("changePack").hidden = false;
   $("statsBtn").hidden = false;
+  $("editBtn").hidden = false;
   buildSetup(); buildRun(); buildBank();
   show("setup");
   return true;
@@ -132,7 +148,8 @@ function showPacks() {
     <h3>${S.packBundled}</h3>
     ${bundled.length ? `<div class="packlist">${bundled.map((b, i) => card(`data-bundled="${i}"`, b.title, [b.course, b.description].filter(Boolean).join(" · "))).join("")}</div>`
       : `<p class="small muted">${S.packNoneBundled}</p>`}
-    ${local.length ? `<h3>${S.packLocal}</h3><div class="packlist">${local.map((p) => `<div class="packcard-wrap">${card(`data-local="${esc(p.id)}"`, p.title, p.course?.code ?? p.id)}<button class="small" data-remove="${esc(p.id)}">${S.packRemoveLocal}</button></div>`).join("")}</div>` : ""}
+    ${local.length ? `<h3>${S.packLocal}</h3><div class="packlist">${local.map((p) => `<div class="packcard-wrap">${card(`data-local="${esc(p.id)}"`, p.title, [p.course?.code, S.packSavedHere].filter(Boolean).join(" · "))}<button class="small" data-remove="${esc(p.id)}">${S.packRemoveLocal}</button></div>`).join("")}</div>` : ""}
+    <div class="row"><button type="button" id="newPack">${S.edNewPack}</button><span class="small muted">${S.edNewPackHint}</span></div>
     <div class="drop" id="drop">
       <label class="row"><button type="button" id="pickBtn">${S.packOpenFile}</button>
       <input type="file" id="packFile" accept=".json,application/json" multiple hidden></label>
@@ -146,13 +163,14 @@ function showPacks() {
   });
   $("packs").querySelectorAll("[data-remove]").forEach((b) => b.onclick = () => { store.removeLocalPack(b.dataset.remove); showPacks(); });
   $("pickBtn").onclick = () => $("packFile").click();
+  $("newPack").onclick = () => editPack(blankPack());
   $("packFile").onchange = (e) => openFiles(e.target.files);
   const drop = $("drop");
   drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
   drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); openFiles(e.dataTransfer.files); };
   VIEWS.forEach((v) => { $(v).hidden = v !== "packs"; });
-  $("statsBtn").hidden = true;
+  $("statsBtn").hidden = $("editBtn").hidden = true;
   $("bankPanel").hidden = $("histPanel").hidden = true;
 }
 
@@ -337,6 +355,15 @@ function buildSetup() {
   $("consentNo").onclick = () => begin(false);
   $("consentCancel").onclick = () => { $("consent").hidden = true; $("startRow").hidden = false; };
   $("resumeBtn").onclick = () => { renderQ(); show("run"); };
+}
+
+// ---------------------------------------------------------------- editor
+
+function editPack(pack) {
+  openEditor(pack);
+  VIEWS.forEach((v) => { $(v).hidden = v !== "editor"; });
+  $("bankPanel").hidden = $("histPanel").hidden = true;
+  window.scrollTo({ top: 0 });
 }
 
 // ---------------------------------------------------------------- statistics
