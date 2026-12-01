@@ -286,6 +286,8 @@ export default {
   aiFilled: (n) => `${n} ${n === 1 ? "bedömning fylldes i" : "bedömningar fylldes i"}. Examinatorns egna ändrades inte.`,
   aiUseLight: "Använd förslaget som trafikljus",
   aiMeta: (model, host, when) => `${model} · ${host} · ${when}`,
+  aiPeek: "Visa vad som skickas",
+  aiPeekSize: (chars, tokens) => `${chars} tecken, ungefär ${tokens} tokens. Utöver detta skickas svarsformatet (ett JSON-schema).`,
 
   // Errors
   storageFull: "Webbläsarens lagring är full. Exportera och rensa historiken.",

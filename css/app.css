@@ -202,3 +202,5 @@ header .row{justify-content:space-between;align-items:flex-start}
 .aiquote .warn{font-style:normal;font-weight:500}
 .pill.diff{outline:2px solid var(--accent);outline-offset:1px}
 .aiprobe{padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px}
+.aipeek summary{cursor:pointer;color:var(--accent)}
+.aipeek pre{max-height:320px}

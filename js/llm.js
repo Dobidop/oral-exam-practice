@@ -8,12 +8,13 @@
 // Everything here is plain fetch with no SDK, so the app stays build-free. The
 // API key is passed in per call and never stored by this module.
 
+// The first preset is the default. Sonnet is plenty for rating one answer at a time.
 export const PRESETS = [
+  { id: "anthropic", label: "Anthropic (Claude)", provider: "anthropic", baseUrl: "https://api.anthropic.com", model: "claude-sonnet-5-5" },
   { id: "openai", label: "OpenAI", provider: "openai", baseUrl: "https://api.openai.com/v1", model: "" },
   { id: "openrouter", label: "OpenRouter", provider: "openai", baseUrl: "https://openrouter.ai/api/v1", model: "" },
   { id: "lmstudio", label: "LM Studio (lokalt)", provider: "openai", baseUrl: "http://localhost:1234/v1", model: "", local: true },
   { id: "ollama", label: "Ollama (lokalt)", provider: "openai", baseUrl: "http://localhost:11434/v1", model: "", local: true },
-  { id: "anthropic", label: "Anthropic (Claude)", provider: "anthropic", baseUrl: "https://api.anthropic.com", model: "claude-opus-5-5" },
   { id: "custom", label: "Annan OpenAI-kompatibel adress", provider: "openai", baseUrl: "", model: "" },
 ];
 

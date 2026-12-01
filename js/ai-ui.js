@@ -19,6 +19,11 @@ export function initAi(c) { ctx = c; }
 
 function loadCfg() {
   const saved = store.loadAi();
+  // One-time move off the earlier preset default (Opus) to the current one (Sonnet)
+  if (saved && !saved.v && saved.preset === "anthropic" && saved.model === "claude-opus-5-5") {
+    saved.model = PRESETS.find((p) => p.id === "anthropic").model;
+    saved.v = 2; store.saveAi(saved);
+  }
   const preset = PRESETS.find((p) => p.id === saved?.preset) ?? PRESETS[0];
   return {
     preset: preset.id,
@@ -71,7 +76,7 @@ export function renderAiSettings(el) {
   $("aiRemember").checked = store.aiKeyRemembered();
 
   const save = () => {
-    store.saveAi({ preset: $("aiPreset").value, provider: $("aiProvider").value, baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim() });
+    store.saveAi({ v: 2, preset: $("aiPreset").value, provider: $("aiProvider").value, baseUrl: $("aiBase").value.trim(), model: $("aiModel").value.trim() });
     store.saveAiKey($("aiKeyIn").value.trim(), $("aiRemember").checked);
     const base = $("aiBase").value.trim();
     $("aiWhere").textContent = !base ? "" : isLocalUrl(base) ? S.aiLocalNote : S.aiCloudNote(hostOf(base));
@@ -150,11 +155,13 @@ function paintQuestion(rec, q, box, transcripts) {
   if (job && !job.error) { el.innerHTML = `<p class="small muted"><span class="spinner" aria-hidden="true"></span> ${S.aiWorking}</p>`; return; }
   const err = job?.error ? `<p class="small errtext">${esc(job.error)}</p>` : "";
   if (!res) {
-    el.innerHTML = err + (!has ? `<p class="small muted">${S.aiNeedTranscript}</p>` : cfg ? `<button class="small" data-go>${S.aiAnalyze}</button>` : "");
+    el.innerHTML = err + (!has ? `<p class="small muted">${S.aiNeedTranscript}</p>` : (cfg ? `<button class="small" data-go>${S.aiAnalyze}</button>` : "") + peek());
+    if (has) bindPeek(el, q, transcripts);
     el.querySelector("[data-go]")?.addEventListener("click", () => withConsent(rec, box, () => analyze(rec, q, box, transcripts)));
     return;
   }
-  el.innerHTML = err + renderResult(rec, q, res);
+  el.innerHTML = err + renderResult(rec, q, res) + peek();
+  bindPeek(el, q, transcripts);
   el.querySelector("[data-fill]")?.addEventListener("click", () => {
     const n = fillUnrated(rec.answers[q.id], res.result);
     ctx.persist(rec);
@@ -166,6 +173,26 @@ function paintQuestion(rec, q, box, transcripts) {
     ctx.rerender(rec);
   });
   el.querySelector("[data-again]")?.addEventListener("click", () => withConsent(rec, box, () => analyze(rec, q, box, transcripts)));
+}
+
+const peek = () => `<details class="aipeek small"><summary>${ctx.S.aiPeek}</summary><p class="muted" data-peek-size></p><pre class="copy" data-peek></pre></details>`;
+
+/** Fill the preview with the exact prompt only when opened. */
+function bindPeek(el, q, transcripts) {
+  const d = el.querySelector(".aipeek");
+  if (!d) return;
+  d.addEventListener("toggle", () => {
+    if (!d.open || d.dataset.done) return;
+    const { system, user } = buildPrompt(ctx.pack(), q, transcripts.get(q.id) ?? []);
+    const text = `[system]
+${system}
+
+[user]
+${user}`;
+    d.querySelector("[data-peek]").textContent = text;
+    d.querySelector("[data-peek-size]").textContent = ctx.S.aiPeekSize(text.length, Math.round(text.length / 3.5));
+    d.dataset.done = "1";
+  });
 }
 
 function renderResult(rec, q, res) {
