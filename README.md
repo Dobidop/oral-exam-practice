@@ -47,6 +47,52 @@ python -m http.server 8080
 Everything is stored in the browser's `localStorage`: the round in progress,
 history, names and packs you open from a file. Nothing is sent anywhere.
 
+## Practising alone
+
+Tick *Jag övar ensam* on the start page, and the app takes the examiner's
+role:
+
+- It reads the question aloud before the clock starts.
+- It speaks live follow-up suggestions as they come, like an examiner who
+  interrupts.
+- It reads a follow-up question when the follow-up phase starts: the newest
+  unasked AI suggestion, or else the pack's own.
+- When you move on, the AI rates the finished question in the background and
+  sets its traffic light, marked "satt av AI".
+
+Everything the app says during a recording is marked as the examiner's, so
+its voice coming back through the microphone never counts as your answer.
+No consent prompt is shown, since it is your own voice. Reading aloud needs a
+system voice for the pack's language; without one, the rest still works.
+
+## Building a round
+
+On the start page, a round can be:
+
+- **Färdiga set:** the pack's own sets.
+- **Slumpa ur frågebanken:** N questions drawn from the chosen categories,
+  optionally spread across them and weighted by history:
+  - red or *pass* last time ×4, yellow ×2.5, never asked ×1.5, green ×0.6
+  - the last round's questions ×0.25, the round before ×0.5
+  - with an examinee name, their own history is used, so each person
+    practises their own weak spots
+  - a single question can be swapped out
+- **Välj frågor:** pick questions from the bank by hand, with search and a
+  category filter.
+
+## Statistics
+
+*Statistik* in the header shows, for everyone or one examinee:
+
+- traffic lights in total, round by round, and per category
+- how often each criterion was heard
+- the sources that come up most on the study lists
+- every question's recent results
+
+*Öva på det som inte satt* starts a weighted draw for that person. Chart
+colours are kept separate from the UI's status colours and are validated for
+colour-vision deficiency in both themes.
+
 ## Timing
 
 The pack sets the phases (for 972G03: answer 2:30, follow-up 1:00) and the

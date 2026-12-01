@@ -188,6 +188,7 @@ function buildSetup() {
       <button class="swapbtn" id="swapNames" title="${S.swapNames}" aria-label="${S.swapNames}">⇄</button>
       <label>${S.examiner}<input type="text" id="nameExr" autocomplete="off"></label>
     </div>
+    <label class="row small soloopt" style="gap:6px"><input type="checkbox" id="soloBox"> <b>${S.soloOpt}</b> <span class="muted">${S.soloNote}</span></label>
     <div class="tabs" role="tablist">
       ${P.sets.length ? `<button role="tab" data-mode="sets">${S.modeSets}</button>` : ""}
       <button role="tab" data-mode="draw">${S.modeDraw}</button>
@@ -257,6 +258,10 @@ function buildSetup() {
       <p class="small" id="consentMsg" aria-live="polite"></p>
       <div class="row"><button class="primary" id="consentYes">${S.consentYes}</button><button id="consentNo">${S.consentNo}</button><button id="consentCancel">${S.consentCancel}</button></div>
     </div>`;
+  $("soloBox").checked = !!prefs.solo;
+  const soloUi = () => { $("nameExr").disabled = $("swapNames").disabled = $("soloBox").checked; $("nameExr").placeholder = $("soloBox").checked ? S.soloExaminer : ""; };
+  $("soloBox").onchange = () => { prefs.solo = $("soloBox").checked; store.savePrefs(prefs); soloUi(); };
+  soloUi();
   $("nameEx").value = prefs.examinee;
   $("nameExr").value = prefs.examiner;
   $("beep").checked = prefs.beep !== false;
@@ -298,6 +303,8 @@ function buildSetup() {
     if (session && !session.done) await audioStore.deleteRecord(session.record.id).catch(() => {});
     session = { record: newRecord(P, roundSource(), prefs.examinee, prefs.examiner), qi: 0, clock: Clock.newClock(), done: false };
     session.record.recording = recording ? { consentAt: new Date().toISOString(), stopped: false } : null;
+    session.record.solo = !!prefs.solo;
+    if (prefs.solo) { session.record.examiner = ""; grantConsent(session.record); }   // your own voice, your own data
     session.record.timing = { phases: Object.fromEntries(P.exam.phases.map((p) => [p.id, p.seconds])), minutes: P.exam.minutesPerExaminee };
     // The recording consent covered live AI follow-ups too, when they were mentioned
     if (recording && liveAiNeedsMention()) grantConsent(session.record);
@@ -310,6 +317,11 @@ function buildSetup() {
     savePrefs();
     if (!roundSource()) return;
     if (!(canRecord && prefs.record)) return begin(false);
+    if (prefs.solo) {
+      // Practising alone: no one else to ask, just open the microphone
+      recorder.open().then(() => begin(true), (e) => { $("consentMsg").textContent = e?.name === "NotFoundError" ? S.micMissing : S.micDenied; $("consent").hidden = false; $("startRow").hidden = true; });
+      return;
+    }
     // Consent first: the examiner asks, and only then is the microphone opened
     $("consentText").textContent = S.consentText(prefs.examinee) + (liveAiNeedsMention() ? " " + S.consentLiveAi(hostOf(aiConfig().baseUrl)) : "");
     $("consentMsg").textContent = "";
@@ -718,7 +730,7 @@ function buildRun() {
       <div class="begs" id="qterms"></div>
     </div>
     <div class="panel" style="margin-top:14px">
-      <h3>${S.lightHeading}</h3>
+      <h3>${S.lightHeading} <span class="muted small" id="lightByAi" hidden>${S.lightByAi}</span></h3>
       <div class="lights">
         <label class="light g"><input type="radio" name="light" id="lg" value="g"><span class="dot"></span>${S.lightG}</label>
         <label class="light y"><input type="radio" name="light" id="ly" value="y"><span class="dot"></span>${S.lightY}</label>
@@ -739,6 +751,7 @@ function buildRun() {
 
   const ans = () => session.record.answers[session.record.questionIds[session.qi]];
   $("playBtn").onclick = () => {
+    if (soloReadFirst()) return;
     const c = session.clock, now = Date.now();
     if (Clock.isRunning(c)) { Clock.pause(c, now); releaseWake(); recorder.pause(); }
     else { Clock.start(c, now); wake(); audio(); recStartOrResume(); }
@@ -747,8 +760,10 @@ function buildRun() {
   $("clipFinish").onclick = async () => { await endClip(); renderClips(); };
   $("skipPhase").onclick = () => {
     const c = session.clock, last = P.exam.phases.length - 1;
+    const moved = c.phase < last;
     Clock.goToPhase(c, Math.min(c.phase + 1, last), Date.now());
     recorder.mark(P.exam.phases[c.phase].id);
+    if (moved && session.record.solo) soloFollowup();
     renderClock(); saveSession();
   };
   // Examiner speaking: click to toggle, or hold while talking
@@ -781,7 +796,7 @@ function buildRun() {
     if (a.pass && !a.light) a.light = "r";
     renderQ(); saveSession();
   };
-  ["g", "y", "r"].forEach((c) => $("l" + c).onchange = () => { ans().light = c; renderLights(); saveSession(); });
+  ["g", "y", "r"].forEach((c) => $("l" + c).onchange = () => { ans().light = c; delete ans().lightByAi; renderLights(); saveSession(); });
   $("note").oninput = (e) => { ans().note = e.target.value; saveSession(); };
   $("runEx").oninput = (e) => { session.record.examinee = e.target.value; renderRoles(); saveSession(); };
   $("runExr").oninput = (e) => { session.record.examiner = e.target.value; saveSession(); };
@@ -801,7 +816,10 @@ function buildRun() {
 async function gotoQ(i) {
   Clock.resetForQuestion(session.clock, Date.now());
   releaseWake();
+  speechSynthesis?.cancel?.();
+  const from = curQid();
   await endClip();
+  if (session.record.solo && i > session.qi) evaluateQuestion(from, { quiet: true, setLight: true });
   session.qi = i;
   renderQ(); saveSession();
   window.scrollTo({ top: 0 });
@@ -810,7 +828,10 @@ async function gotoQ(i) {
 async function finishRound() {
   Clock.pause(session.clock, Date.now());
   releaseWake();
+  speechSynthesis?.cancel?.();
+  const last = curQid();
   await endClip(); recorder.close();
+  if (session.record.solo) evaluateQuestion(last, { quiet: true, setLight: true });
   session.done = true;
   session.record.finishedAt = new Date().toISOString();
   const rec = structuredClone(session.record);
@@ -891,6 +912,7 @@ function renderQ() {
 function renderLights() {
   const a = session.record.answers[session.record.questionIds[session.qi]];
   ["g", "y", "r"].forEach((c) => { const el = $("l" + c); el.checked = a.light === c; el.parentElement.classList.toggle("on", a.light === c); });
+  $("lightByAi").hidden = !(a.lightByAi && a.light);
 }
 
 // ---------------------------------------------------------------- clock
@@ -921,6 +943,7 @@ setInterval(() => {
   const now = Date.now();
   const ev = Clock.tick(session.clock, P.exam.phases, totalSec(), now);
   if (ev.length) beep();
+  if (ev.includes("phaseEnd") && session.record.solo) soloFollowup();
   // Date the mark back to the real rollover: the new phase has already run for phaseMs
   if (ev.includes("phaseEnd")) recorder.mark(P.exam.phases[session.clock.phase].id, performance.now() - session.clock.phaseMs);
   if (!$("run").hidden) renderClock();
@@ -1025,7 +1048,7 @@ function renderRecInd() {
   ind.classList.toggle("live", recorder.recording);
   ind.textContent = r.stopped ? S.recStopped : recorder.recording ? S.recLive : recorder.active ? S.recPaused : S.recOn;
   const spk = $("spkBtn");
-  spk.hidden = !recActive();
+  spk.hidden = !recActive() || !!session.record.solo;
   spk.disabled = !recorder.recording;
   if (!recorder.active) { spk.setAttribute("aria-pressed", "false"); spk.classList.remove("on"); }
   paintAsrInd();
@@ -1351,6 +1374,8 @@ async function runProbe(manual) {
       saveSession();
       st.note = "";
       if (prefs.probeChime !== false) chime();
+      // Alone, nobody else will ask it: the app interjects, like an examiner would
+      if (session.record.solo) { const p = a.aiProbes[a.aiProbes.length - 1]; if (say(p.question)) { p.asked = true; saveSession(); } }
     } else st.note = S.probeNone;
   } catch (e) {
     st.note = errText(e);
@@ -1408,13 +1433,44 @@ function voiceFor(lang) {
 if (typeof speechSynthesis !== "undefined") speechSynthesis.addEventListener?.("voiceschanged", () => { if (session && !$("run").hidden) renderProbes(); });
 
 /** Read a question aloud with the browser's own voice (useful when practising alone). */
-function say(text) {
+function say(text, onEnd) {
   const voice = voiceFor(P.language);
-  if (!voice) return;
+  if (!voice) { onEnd?.(); return false; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice; u.lang = voice.lang;
+  // The app's own voice reaches the microphone: mark it as the examiner's so it never counts as the answer
+  u.onstart = () => { if (recorder.recording) recorder.setSpeaker("examiner"); };
+  u.onend = u.onerror = () => { if (recorder.active) recorder.setSpeaker("examinee"); onEnd?.(); };
   speechSynthesis.speak(u);
+  return true;
+}
+
+// ---------------------------------------------------------------- solo mode
+
+const readQuestions = new Set();   // `${recordId}|${qid}` already read aloud
+
+/** Solo: the first Start of a question reads it aloud, then starts the clock. True when it took over. */
+function soloReadFirst() {
+  if (!session.record.solo) return false;
+  const qid = curQid(), key = `${session.record.id}|${qid}`;
+  const r = Clock.read(session.clock, P.exam.phases, totalSec(), Date.now());
+  if (readQuestions.has(key) || r.running || r.phaseFraction > 0 || !voiceFor(P.language)) return false;
+  readQuestions.add(key);
+  $("playBtn").disabled = true;
+  $("playBtn").textContent = S.soloReading;
+  say(P.byQ.get(qid).text, () => { $("playBtn").disabled = false; $("playBtn").click(); });
+  return true;
+}
+
+/** Solo: when the follow-up phase starts, ask the newest AI suggestion, or the pack's first follow-up. */
+function soloFollowup() {
+  const qid = curQid(), q = P.byQ.get(qid), a = session.record.answers[qid];
+  const probe = [...(a.aiProbes ?? [])].reverse().find((p) => !p.asked);
+  const text = probe?.question ?? q.followups?.[0]?.text ?? P.generalFollowups[0];
+  if (!text) return;
+  if (probe) { probe.asked = true; saveSession(); renderProbes(); }
+  say(text);
 }
 
 // ---------------------------------------------------------------- AI evaluation in the question view
@@ -1466,14 +1522,25 @@ async function transcriptsReady(qid) {
   }
 }
 
-async function evaluateCurrent() {
-  if (aiEvalBusy || !aiConfig()) return;
-  const rec = session.record, qid = curQid();
-  if (!(await askConsent(rec, $("aiRunConsent")))) return;
-  aiEvalBusy = true; $("aiEval").disabled = true;
-  const msg = (t) => { $("aiEvalMsg").innerHTML = t ? `<span class="spinner" aria-hidden="true"></span> ${esc(t)}` : ""; };
+const evalRunning = new Set();
+
+const evaluateCurrent = () => evaluateQuestion(curQid(), {});
+
+/**
+ * Analyse one question and fill what is still empty. `quiet` runs in the
+ * background (solo mode, after moving on); `setLight` also sets the traffic
+ * light when none is set, since in solo mode there is no examiner to do it.
+ */
+async function evaluateQuestion(qid, { quiet = false, setLight = false } = {}) {
+  if (!aiConfig() || !qid || evalRunning.has(qid)) return;
+  const rec = session.record;
+  if (!quiet && !(await askConsent(rec, $("aiRunConsent")))) return;
+  if (quiet && needsConsent(rec)) return;
+  evalRunning.add(qid);
+  if (!quiet) { aiEvalBusy = true; $("aiEval").disabled = true; }
+  const msg = (t) => { if (!quiet && curQid() === qid) $("aiEvalMsg").innerHTML = t ? `<span class="spinner" aria-hidden="true"></span> ${esc(t)}` : ""; };
   try {
-    if (recorder.active) {
+    if (!quiet && recorder.active) {
       msg(S.aiEvalStopping);
       if (Clock.isRunning(session.clock)) { Clock.pause(session.clock, Date.now()); releaseWake(); }
       await endClip();
@@ -1485,13 +1552,20 @@ async function evaluateCurrent() {
     if (!parts.some((p) => p.speaker !== "examiner")) throw new Error(S.aiEvalNoSpeech);
     msg(S.aiWorking);
     const res = await analyzeQuestion(rec, P.byQ.get(qid), parts);
-    const n = fillUnrated(rec.answers[qid], res.result);
-    saveSession();
-    aiEvalBusy = false;
-    if (curQid() === qid) { renderQ(); $("aiEvalMsg").textContent = S.aiFilled(n); }
+    const a = rec.answers[qid];
+    const n = fillUnrated(a, res.result);
+    if (setLight && !a.light && !a.pass && res.result.light) { a.light = res.result.light; a.lightByAi = true; }
+    persistRecord(rec);
+    evalRunning.delete(qid);
+    if (!quiet) aiEvalBusy = false;
+    if (curQid() === qid && !$("run").hidden) { renderQ(); if (!quiet) $("aiEvalMsg").textContent = S.aiFilled(n); }
+    // A finished solo round's summary fills in as the analyses arrive
+    if (session.done && !$("summary").hidden && !summaryFromHistory) renderSummary(session.record, false);
   } catch (e) {
-    aiEvalBusy = false;
-    if (curQid() === qid) { renderAiRun(); $("aiEvalMsg").textContent = errText(e); }
+    evalRunning.delete(qid);
+    if (!quiet) aiEvalBusy = false;
+    if (!quiet && curQid() === qid) { renderAiRun(); $("aiEvalMsg").textContent = errText(e); }
+    else console.warn("background evaluation failed", e);
   }
 }
 
